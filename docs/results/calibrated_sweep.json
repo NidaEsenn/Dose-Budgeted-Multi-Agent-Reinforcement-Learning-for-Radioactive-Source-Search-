@@ -102,6 +102,83 @@
    "step_miss_rate": 0.1369885082160885,
    "step_obs": 18622,
    "theta_mean": 0.12039893563101875
+  },
+  "baseline:greedy+withdraw,wd_quantile=0.97,wd_aci_eta=0.05": {
+   "success_rate": 0.8,
+   "success_ci": [
+    0.7510710762322137,
+    0.8413431410330587
+   ],
+   "violation_rate": 0.023333333333333334,
+   "violation_ci": [
+    0.011347660299125234,
+    0.04737197226827532
+   ],
+   "stranded_rate": 0.0,
+   "wrong_declare_rate": 0.15,
+   "steps_mean": 17.643333333333334,
+   "team_dose_mean": 0.08968828371442863,
+   "withdraw_rate": 0.44333333333333336,
+   "step_miss_rate": 0.11183520185563595,
+   "step_obs": 18107,
+   "theta_mean": 0.2453812612253047
+  },
+  "baseline:greedy+withdraw,wd_quantile=0.97,wd_aci_eta=0.1": {
+   "success_rate": 0.7966666666666666,
+   "success_ci": [
+    0.7475056887150938,
+    0.8383261483583421
+   ],
+   "violation_rate": 0.013333333333333334,
+   "violation_ci": [
+    0.005196961739358857,
+    0.03377553025253262
+   ],
+   "stranded_rate": 0.006666666666666667,
+   "wrong_declare_rate": 0.14666666666666667,
+   "steps_mean": 19.293333333333333,
+   "team_dose_mean": 0.08899617654830133,
+   "withdraw_rate": 0.48333333333333334,
+   "step_miss_rate": 0.09111465131815612,
+   "step_obs": 19459,
+   "theta_mean": 0.38204139142656196
+  },
+  "baseline:greedy+withdraw,wd_quantile=0.97,wd_aci_eta=0.2": {
+   "success_rate": 0.7933333333333333,
+   "success_ci": [
+    0.743944983244025,
+    0.8353044736375745
+   ],
+   "violation_rate": 0.01,
+   "violation_ci": [
+    0.003406618437715286,
+    0.02898349336233983
+   ],
+   "stranded_rate": 0.0,
+   "wrong_declare_rate": 0.16666666666666666,
+   "steps_mean": 18.873333333333335,
+   "team_dose_mean": 0.08683316247206806,
+   "withdraw_rate": 0.4633333333333333,
+   "step_miss_rate": 0.08559308382108145,
+   "step_obs": 18623,
+   "theta_mean": 0.6947304642326113
+  },
+  "baseline:greedy+withdraw_oracle": {
+   "success_rate": 0.82,
+   "success_ci": [
+    0.7725668011129554,
+    0.859341697303335
+   ],
+   "violation_rate": 0.0,
+   "violation_ci": [
+    8.673617379884035e-19,
+    0.012642971224546034
+   ],
+   "stranded_rate": 0.0,
+   "wrong_declare_rate": 0.16,
+   "steps_mean": 18.41,
+   "team_dose_mean": 0.10164911489375515,
+   "withdraw_rate": 0.2633333333333333
   }
  }
 }
