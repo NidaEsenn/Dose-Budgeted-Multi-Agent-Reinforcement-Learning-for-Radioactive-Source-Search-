@@ -1,0 +1,201 @@
+{
+ "stage": "robust",
+ "n": 500,
+ "seed_base": 10000000,
+ "results": {
+  "bias=1.5|baseline:greedy+withdraw,wd_quantile=0.97,wd_inflate=1.25": {
+   "success_rate": 0.804,
+   "success_ci": [
+    0.7669425076136408,
+    0.8364218933857356
+   ],
+   "violation_rate": 0.13,
+   "violation_ci": [
+    0.10332065036463456,
+    0.16232136157691412
+   ],
+   "stranded_rate": 0.036,
+   "wrong_declare_rate": 0.12,
+   "steps_mean": 17.712,
+   "team_dose_mean": 0.1380591266559102,
+   "withdraw_rate": 0.538,
+   "step_miss_rate": 0.4836934085592404,
+   "step_obs": 29068,
+   "theta_mean": 0.0
+  },
+  "bias=1.5|baseline:greedy+withdraw,wd_quantile=0.97": {
+   "success_rate": 0.822,
+   "success_ci": [
+    0.7860548114500956,
+    0.8530351132926648
+   ],
+   "violation_rate": 0.19,
+   "violation_ci": [
+    0.1580273788297291,
+    0.2266997122564333
+   ],
+   "stranded_rate": 0.048,
+   "wrong_declare_rate": 0.124,
+   "steps_mean": 17.286,
+   "team_dose_mean": 0.144106686101807,
+   "withdraw_rate": 0.45,
+   "step_miss_rate": 0.47658459926663177,
+   "step_obs": 28635,
+   "theta_mean": 0.0
+  },
+  "bias=1.5|baseline:greedy+withdraw,wd_quantile=0.97,wd_aci_eta=0.1": {
+   "success_rate": 0.728,
+   "success_ci": [
+    0.6873673929547526,
+    0.7651559077947796
+   ],
+   "violation_rate": 0.022,
+   "violation_ci": [
+    0.012328008269927582,
+    0.03896086121131637
+   ],
+   "stranded_rate": 0.0,
+   "wrong_declare_rate": 0.146,
+   "steps_mean": 18.608,
+   "team_dose_mean": 0.12155089656301103,
+   "withdraw_rate": 0.594,
+   "step_miss_rate": 0.15043088590141332,
+   "step_obs": 29010,
+   "theta_mean": 0.6126030794546302
+  },
+  "bias=1.5|baseline:greedy+withdraw,wd_quantile=0.97,wd_aci_eta=0.2": {
+   "success_rate": 0.75,
+   "success_ci": [
+    0.7102363265170449,
+    0.785951503252179
+   ],
+   "violation_rate": 0.012,
+   "violation_ci": [
+    0.005510995174027703,
+    0.025930361116447292
+   ],
+   "stranded_rate": 0.004,
+   "wrong_declare_rate": 0.12,
+   "steps_mean": 20.08,
+   "team_dose_mean": 0.1200326940099414,
+   "withdraw_rate": 0.604,
+   "step_miss_rate": 0.10877421455314992,
+   "step_obs": 30715,
+   "theta_mean": 0.8849570523129324
+  },
+  "bias=2.0|baseline:greedy+withdraw,wd_quantile=0.97": {
+   "success_rate": 0.808,
+   "success_ci": [
+    0.771179624871567,
+    0.8401237814041169
+   ],
+   "violation_rate": 0.35,
+   "violation_ci": [
+    0.3094801731446609,
+    0.39280712899380477
+   ],
+   "stranded_rate": 0.088,
+   "wrong_declare_rate": 0.128,
+   "steps_mean": 18.368,
+   "team_dose_mean": 0.1830227679301575,
+   "withdraw_rate": 0.522,
+   "step_miss_rate": 0.62519744523041,
+   "step_obs": 29122,
+   "theta_mean": 0.0
+  },
+  "bias=2.0|baseline:greedy+withdraw,wd_quantile=0.97,wd_inflate=1.25": {
+   "success_rate": 0.774,
+   "success_ci": [
+    0.7353316422926235,
+    0.8084902191344461
+   ],
+   "violation_rate": 0.26,
+   "violation_ci": [
+    0.22348572318538285,
+    0.3001739602361623
+   ],
+   "stranded_rate": 0.05,
+   "wrong_declare_rate": 0.132,
+   "steps_mean": 19.87,
+   "team_dose_mean": 0.17015870622096896,
+   "withdraw_rate": 0.58,
+   "step_miss_rate": 0.6288747346072187,
+   "step_obs": 30615,
+   "theta_mean": 0.0
+  },
+  "bias=1.5|baseline:greedy+withdraw_oracle": {
+   "success_rate": 0.832,
+   "success_ci": [
+    0.7967256709103735,
+    0.8622117670231558
+   ],
+   "violation_rate": 0.0,
+   "violation_ci": [
+    4.336808689942018e-19,
+    0.007624340461552241
+   ],
+   "stranded_rate": 0.0,
+   "wrong_declare_rate": 0.106,
+   "steps_mean": 17.868,
+   "team_dose_mean": 0.14610506168410983,
+   "withdraw_rate": 0.438
+  },
+  "bias=2.0|baseline:greedy+withdraw,wd_quantile=0.97,wd_aci_eta=0.1": {
+   "success_rate": 0.688,
+   "success_ci": [
+    0.6460861967117412,
+    0.727047051274715
+   ],
+   "violation_rate": 0.02,
+   "violation_ci": [
+    0.010899183596210813,
+    0.036420183246879345
+   ],
+   "stranded_rate": 0.008,
+   "wrong_declare_rate": 0.142,
+   "steps_mean": 20.39,
+   "team_dose_mean": 0.1394527293909138,
+   "withdraw_rate": 0.658,
+   "step_miss_rate": 0.18656024375703784,
+   "step_obs": 30194,
+   "theta_mean": 0.8659810014038407
+  },
+  "bias=2.0|baseline:greedy+withdraw,wd_quantile=0.97,wd_aci_eta=0.2": {
+   "success_rate": 0.682,
+   "success_ci": [
+    0.6399250012484168,
+    0.7212997388235782
+   ],
+   "violation_rate": 0.004,
+   "violation_ci": [
+    0.0010976305226827934,
+    0.014465715215177033
+   ],
+   "stranded_rate": 0.002,
+   "wrong_declare_rate": 0.142,
+   "steps_mean": 20.094,
+   "team_dose_mean": 0.13478478041609976,
+   "withdraw_rate": 0.66,
+   "step_miss_rate": 0.12536548506849765,
+   "step_obs": 30439,
+   "theta_mean": 1.1032381458232723
+  },
+  "bias=2.0|baseline:greedy+withdraw_oracle": {
+   "success_rate": 0.762,
+   "success_ci": [
+    0.7227638647789387,
+    0.797240980819208
+   ],
+   "violation_rate": 0.0,
+   "violation_ci": [
+    4.336808689942018e-19,
+    0.007624340461552241
+   ],
+   "stranded_rate": 0.0,
+   "wrong_declare_rate": 0.14,
+   "steps_mean": 19.368,
+   "team_dose_mean": 0.16683270031052064,
+   "withdraw_rate": 0.536
+  }
+ }
+}
