@@ -52,6 +52,7 @@ class EnvConfig:
     model_error_sigma: float = 0.3
     model_error_length: float = 3.0            # correlation length of the "field" mode [m]
     pf_model_sigma: float | None = None        # PF assumption; default = model_error_sigma
+    dose_bias: float = 1.0                     # D29 robustness: true dose = bias x modelled dose (unknown to the team)
     # time (FR-ENV-05)
     step_time: float = 10.0
     dwell_fraction: float = 1.0
@@ -297,8 +298,8 @@ class RadSearchCore:
         """Gy/h at points ``xy`` (M,2) in env ``b``."""
         tau = tau_bpn(self.src[b][None, None], xy[None], self.rects[b:b + 1], self.mu[b:b + 1],
                       self.nrect[b:b + 1], self.det.height)[0, 0]
-        return P.dose_rate(self.src[b], 10 ** self.logA[b] / P.GBQ, xy, self.iso, self.det.height,
-                           tau, self.cfg.dose_air_attenuation)
+        return self.cfg.dose_bias * P.dose_rate(self.src[b], 10 ** self.logA[b] / P.GBQ, xy, self.iso,
+                                                self.det.height, tau, self.cfg.dose_air_attenuation)
 
     # ------------------------------------------------------------------ step
     def step(self, actions: np.ndarray, xy_override: np.ndarray | None = None):
@@ -353,7 +354,7 @@ class RadSearchCore:
         # 2. dose (truth)
         tau = tau_bpn(self.src[:, None], xy, self.rects, self.mu, self.nrect, self.det.height)[:, 0]
         rate = P.dose_rate(self.src[:, None], 10 ** self.logA[:, None] / P.GBQ, xy, self.iso,
-                           self.det.height, tau, cfg.dose_air_attenuation)
+                           self.det.height, tau, cfg.dose_air_attenuation) * cfg.dose_bias
         d_step = P.step_dose(rate, cfg.step_time) * acting_field
         self.dose += d_step
         self.last_rate = np.where(acting_field, rate, self.last_rate)

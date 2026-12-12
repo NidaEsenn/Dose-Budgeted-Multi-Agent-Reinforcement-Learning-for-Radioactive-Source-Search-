@@ -48,3 +48,18 @@ def test_aci_theta_moves_with_misses_and_resets():
     assert np.isclose(pol.theta.sum(), expected)      # theta = eta * (misses - alpha * observations)
     pol.reset(core, 0)
     assert pol.theta[0] == 0.0 and not pol._prev[2][0].any()
+
+
+def test_dose_bias_scales_true_dose_only():
+    from radsearch.shield import predictive_fields
+    cores = []
+    for bias in (1.0, 2.0):
+        core = RadSearchCore(EnvConfig(n_agents=3, n_particles=300, dose_bias=bias), n_envs=1, seed=1, autoreset=False)
+        core.reset_all(seeds=[5])
+        core.step(np.zeros((1, 3), int))
+        cores.append(core)
+    a, b = cores
+    assert np.allclose(b.dose, 2.0 * a.dose) and np.allclose(b.exit_true, 2.0 * a.exit_true)
+    sa, _ = predictive_fields(a, 8, np.random.default_rng(0))
+    sb, _ = predictive_fields(b, 8, np.random.default_rng(0))
+    assert np.allclose(sa, sb, equal_nan=True)          # the team's model does not know the bias
