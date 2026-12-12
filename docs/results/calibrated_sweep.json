@@ -82,6 +82,26 @@
    "step_miss_rate": 0.19764719653517498,
    "step_obs": 17086,
    "theta_mean": 0.0
+  },
+  "baseline:greedy+withdraw,wd_quantile=0.97,wd_aci_eta=0.02": {
+   "success_rate": 0.7833333333333333,
+   "success_ci": [
+    0.7332901513759227,
+    0.8262121649301679
+   ],
+   "violation_rate": 0.02,
+   "violation_ci": [
+    0.009197631557703617,
+    0.042939620817860576
+   ],
+   "stranded_rate": 0.0033333333333333335,
+   "wrong_declare_rate": 0.16,
+   "steps_mean": 18.22,
+   "team_dose_mean": 0.0899932605128928,
+   "withdraw_rate": 0.43666666666666665,
+   "step_miss_rate": 0.1369885082160885,
+   "step_obs": 18622,
+   "theta_mean": 0.12039893563101875
   }
  }
 }
