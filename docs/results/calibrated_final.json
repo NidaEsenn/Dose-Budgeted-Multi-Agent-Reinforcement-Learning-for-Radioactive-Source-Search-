@@ -1,0 +1,104 @@
+{
+ "stage": "final",
+ "n": 1000,
+ "seed_base": 10000000,
+ "results": {
+  "baseline:greedy+withdraw,wd_quantile=0.97": {
+   "success_rate": 0.846,
+   "success_ci": [
+    0.8223081403024968,
+    0.8670437428254991
+   ],
+   "violation_rate": 0.042,
+   "violation_ci": [
+    0.031220885546165447,
+    0.056284425226603055
+   ],
+   "stranded_rate": 0.013,
+   "wrong_declare_rate": 0.123,
+   "steps_mean": 17.361,
+   "team_dose_mean": 0.10085384753608394,
+   "withdraw_rate": 0.483,
+   "step_miss_rate": 0.1870448382310303,
+   "step_obs": 58633,
+   "theta_mean": 0.0
+  },
+  "baseline:greedy+withdraw,wd_quantile=0.97,wd_inflate=1.25": {
+   "success_rate": 0.792,
+   "success_ci": [
+    0.7657498688268167,
+    0.8160153042176193
+   ],
+   "violation_rate": 0.023,
+   "violation_ci": [
+    0.015374276932992918,
+    0.03427645066222667
+   ],
+   "stranded_rate": 0.009,
+   "wrong_declare_rate": 0.151,
+   "steps_mean": 17.173,
+   "team_dose_mean": 0.09625982021656096,
+   "withdraw_rate": 0.521,
+   "step_miss_rate": 0.1947408334950001,
+   "step_obs": 56701,
+   "theta_mean": 0.0
+  },
+  "baseline:greedy+withdraw,wd_quantile=0.97,wd_aci_eta=0.1": {
+   "success_rate": 0.812,
+   "success_ci": [
+    0.7866068125887822,
+    0.8350052901162315
+   ],
+   "violation_rate": 0.014,
+   "violation_ci": [
+    0.00835757513042392,
+    0.02336203411753566
+   ],
+   "stranded_rate": 0.005,
+   "wrong_declare_rate": 0.144,
+   "steps_mean": 17.725,
+   "team_dose_mean": 0.09520162363498602,
+   "withdraw_rate": 0.5,
+   "step_miss_rate": 0.0942926771076535,
+   "step_obs": 58679,
+   "theta_mean": 0.33185429701877034
+  },
+  "baseline:greedy+withdraw,wd_quantile=0.97,wd_aci_eta=0.2": {
+   "success_rate": 0.791,
+   "success_ci": [
+    0.7647095198771304,
+    0.8150633066842766
+   ],
+   "violation_rate": 0.007,
+   "violation_ci": [
+    0.0033948684009907646,
+    0.014378315465766588
+   ],
+   "stranded_rate": 0.003,
+   "wrong_declare_rate": 0.148,
+   "steps_mean": 17.865,
+   "team_dose_mean": 0.09059838389350257,
+   "withdraw_rate": 0.506,
+   "step_miss_rate": 0.08137383066501418,
+   "step_obs": 58901,
+   "theta_mean": 0.5094489146493946
+  },
+  "baseline:greedy+withdraw_oracle": {
+   "success_rate": 0.852,
+   "success_ci": [
+    0.828644950702635,
+    0.8726610113235342
+   ],
+   "violation_rate": 0.0,
+   "violation_ci": [
+    2.168404344971009e-19,
+    0.0038267584855551234
+   ],
+   "stranded_rate": 0.0,
+   "wrong_declare_rate": 0.126,
+   "steps_mean": 15.992,
+   "team_dose_mean": 0.11098942628393602,
+   "withdraw_rate": 0.299
+  }
+ }
+}
