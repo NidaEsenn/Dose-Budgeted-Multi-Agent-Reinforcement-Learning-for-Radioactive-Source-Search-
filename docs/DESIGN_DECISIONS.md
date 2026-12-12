@@ -583,3 +583,47 @@ Findings.
 3. **Success is capped near 85 % by wrong declarations (~13 %), even with the oracle.** Gains in
    success must come from the estimate/declaration, not from the safety layer. The learned team's
    lower wrong-declaration rate (6.7 %, D27) is the most promising lead for learning.
+
+## D29 — Calibration-aware reserve layer: dosimeter-driven adaptive conformal inference (main method)
+
+*Date: 2026-12-12 · Code: `radsearch/shield.py` (`ReserveWithdraw`: `inflate`, `aci_eta`), `radsearch/env.py` (`dose_bias`) ·
+Scripts: `scripts/calibrated_reserve.py`, `scripts/make_figure_calibrated.py` · Results: `docs/results/calibrated_{sweep,final,robust}.json` ·
+Figure: `docs/figures/calibrated_robust.png` · Tests: `tests/test_calibrated_reserve.py`*
+
+**Problem (D26):** the predicted 97th percentile is exceeded far too often (step dose: 18.7 % of steps vs 3 %);
+the rule is safe only because of slack, and the reference rule's violation CI (3.1–5.6 %) does not prove ≤ 5 %.
+
+**Method.** Check `used + κ_t · Q_0.97{step + exit over 32 particles} ≤ B`.
+* Fixed inflation: κ constant (offline calibration).
+* **ACI (ours):** after every step each robot's dosimeter gives the realised step dose d; the score
+  r = log(d / Q_0.97(predicted step dose)) updates the team's log-inflation θ ← θ + η(1[r > θ] − α), α = 0.03,
+  κ_t = exp(θ_t), θ reset at mission start (Gibbs & Candès 2021). Deployable: uses only the robots' own dosimeters.
+  The exit dose is never observed, so the step residual stands in for the miscalibration of the whole prediction.
+
+**Validation sweep** (300 missions): all settings within CI of each other; ACI halves the step-miss rate
+(18 % → 9 %), fixed inflation does not change it. Chosen: inflation ×1.25, ACI η ∈ {0.1, 0.2}.
+
+**Test (1,000 missions):**
+
+| Policy | Success | Violations [95 % CI] | Wrong decl. | Step-miss |
+|---|---|---|---|---|
+| Reference rule | 84.6 % | 4.2 % [3.1, 5.6] | 12.3 % | 18.7 % |
+| Fixed inflation ×1.25 | 79.2 % | 2.3 % [1.5, 3.4] | 15.1 % | 19.5 % |
+| **ACI η = 0.1** | **81.2 %** | **1.4 % [0.8, 2.3]** | 14.4 % | 9.4 % |
+| ACI η = 0.2 | 79.1 % | 0.7 % [0.3, 1.4] | 14.8 % | 8.1 % |
+| Oracle (true dose) | 85.2 % | 0.0 % [0, 0.4] | 12.6 % | 0 |
+
+**Robustness** (true dose = bias × model, unknown to the team; 500 test missions):
+
+| Bias | Reference | Inflation ×1.25 | ACI η 0.1 | ACI η 0.2 | Oracle |
+|---|---|---|---|---|---|
+| 1.5 | 82.2 % / **19.0 %** | 80.4 % / 13.0 % | 72.8 % / **2.2 %** | 75.0 % / 1.2 % | 83.2 % / 0 % |
+| 2.0 | 80.8 % / **35.0 %** | 77.4 % / 26.0 % | 68.8 % / **2.0 %** | 68.2 % / 0.4 % | 76.2 % / 0 % |
+(success / violations)
+
+**Decisions / findings**
+1. ACI η = 0.1 is the main method: the only deployable layer whose violation CI is below 5 % with the model right
+   AND under a 1.5–2× unknown dose error; it dominates fixed inflation at bias 1.0 (more success, fewer failures).
+2. Cost: 3.4 points of success at bias 1.0, 8–10 points under bias (vs the reference, which then fails 19–35 %).
+   Most of it comes from wrong declarations (earlier withdrawals → fewer readings near the source).
+3. The remaining gap to the oracle (≈ 4–9 points) is the target for learned policies (MAPPO + ACI layer, next).
