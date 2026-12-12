@@ -107,14 +107,38 @@ class ReserveWithdraw:
     """
 
     def __init__(self, base, margin: float = 1.0, mode: str = "quantile", quantile: float = 0.9,
-                 n_samples: int = 32, seed: int = 0):
+                 n_samples: int = 32, seed: int = 0, inflate: float = 1.0, aci_eta: float = 0.0,
+                 aci_alpha: float | None = None, aci_theta0: float = 0.0):
+        """Calibration-aware variants (D29), both deployable:
+
+        * ``inflate`` = kappa >= 1: check ``used + kappa * Q_q(step + exit) <= B`` -- one
+          factor calibrated offline (split conformal on validation missions).
+        * ``aci_eta`` > 0: adaptive conformal inference (Gibbs & Candes 2021) driven by the
+          robots' own dosimeters. After every step the realised step dose d is compared
+          with the predicted q-quantile of that step; the team's log-inflation follows
+          ``theta <- theta + eta * (1[log(d / Q_q) > theta] - alpha)`` and the check uses
+          ``kappa_t = inflate * exp(theta)``. Exit dose is never observed, so the step
+          residual stands in for the miscalibration of the whole prediction.
+        """
         self.base, self.margin, self.mode, self.q, self.S = base, margin, mode, quantile, int(n_samples)
+        self.inflate, self.eta = float(inflate), float(aci_eta)
+        self.alpha = float(1.0 - quantile if aci_alpha is None else aci_alpha)
+        self.theta0 = float(aci_theta0)
         self.rng = np.random.default_rng(seed)
         self.name = f"{getattr(base, 'name', type(base).__name__)}+withdraw[{mode}]"
+        self.theta = None                  # (B,) team log-inflation
+        self._prev = None                  # (dose, predicted step quantile, observed mask) at the last act
+        self.stats = dict(n_obs=0, n_miss=0, theta_sum=0.0, theta_n=0)
 
     def reset(self, core, b):
         if hasattr(self.base, "reset"):
             self.base.reset(core, b)
+        if self.theta is None or self.theta.shape[0] != core.B:
+            self.theta = np.full(core.B, self.theta0)
+            self._prev = None
+        self.theta[b] = self.theta0
+        if self._prev is not None:
+            self._prev[2][b] = False
 
     def predicted(self, core):
         """(B,N,5) predicted step+exit dose for every candidate move."""
@@ -131,19 +155,49 @@ class ReserveWithdraw:
             step, exitc = predictive_fields(core, self.S, self.rng)
             with np.errstate(invalid="ignore"):                               # inf on occupied cells
                 tot = np.quantile(step + exitc, self.q, axis=1)[:, None]    # (B,1,W,H)
+                self._step_q = np.quantile(step, self.q, axis=1)             # (B,W,H) for ACI
         cand = candidate_cells(core)                                          # (B,N,5,2)
         bi = np.arange(core.B)[:, None, None]
+        self._cand = cand
         return tot[bi, 0, cand[..., 0], cand[..., 1]]
+
+    def _aci_update(self, core):
+        """Score last step's prediction against the realised dose (dosimeter feedback)."""
+        if self._prev is None:
+            return
+        dose0, qstep, seen = self._prev
+        d = core.dose - dose0
+        ok = seen & np.isfinite(qstep) & (qstep > 0) & (d > 0)
+        if not ok.any():
+            return
+        r = np.where(ok, np.log(np.maximum(d, 1e-30)) - np.log(np.where(ok, qstep, 1.0)), 0.0)
+        miss = ok & (r > self.theta[:, None])
+        self.stats["n_obs"] += int(ok.sum()); self.stats["n_miss"] += int(miss.sum())
+        if self.eta > 0:
+            self.theta = self.theta + self.eta * (miss.sum(1) - self.alpha * ok.sum(1))
 
     def act(self, core):
         act = np.asarray(self.base.act(core)).copy()
         if core.n_actions <= N_ACTIONS:
             return act
+        if self.theta is None or self.theta.shape[0] != core.B:
+            self.theta = np.full(core.B, self.theta0)
+        if self.mode == "quantile":
+            self._aci_update(core)
         pred = self.predicted(core)
-        chosen = np.take_along_axis(pred, np.minimum(act, N_ACTIONS - 1)[..., None], -1)[..., 0]
+        a5 = np.minimum(act, N_ACTIONS - 1)
+        chosen = np.take_along_axis(pred, a5[..., None], -1)[..., 0]
+        if self.mode == "quantile":
+            chosen = chosen * (self.inflate * np.exp(self.theta))[:, None]
+            self.stats["theta_sum"] += float(self.theta.sum()); self.stats["theta_n"] += core.B
         over = core.active & (core.dose + np.nan_to_num(chosen, nan=np.inf, posinf=np.inf)
                               > self.margin * core.budget)
         act[over] = 5
+        if self.mode == "quantile":
+            bi, ni = np.arange(core.B)[:, None], np.arange(core.N)[None]
+            cell = self._cand[bi, ni, a5]                                       # (B,N,2)
+            qstep = self._step_q[bi, cell[..., 0], cell[..., 1]]
+            self._prev = (core.dose.copy(), qstep, core.active & ~over & (act != 5))
         return act
 
 
