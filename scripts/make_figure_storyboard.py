@@ -90,14 +90,13 @@ def way_out(cell):
     return (np.array(path) + 0.5) * c
 
 
-def robot(ax, x, y, col, label, faded=False):
+def robot(ax, x, y, col, label, faded=False, s=1.3, fs=12):
     a = 0.45 if faded else 1.0
-    s = 1.3
     for wy in (-s * 0.62, s * 0.62):
         ax.add_patch(Rectangle((x - s * 0.55, y + wy - 0.09), s * 1.1, 0.18, color=INK, alpha=a, zorder=9))
     ax.add_patch(FancyBboxPatch((x - s / 2, y - s / 2), s, s, boxstyle="round,pad=0.02,rounding_size=0.12",
                                 fc=col, ec=INK, lw=1.6, alpha=a, zorder=10))
-    ax.text(x, y, label, ha="center", va="center", fontsize=12, fontweight="bold", color=INK, alpha=a, zorder=11)
+    ax.text(x, y, label, ha="center", va="center", fontsize=fs, fontweight="bold", color=INK, alpha=a, zorder=11)
 
 
 fig = plt.figure(figsize=(34.4, 4.0), dpi=150)
@@ -161,3 +160,65 @@ for j, (k, title, cap) in enumerate(frames):
         ar.add_patch(FancyArrowPatch((0.1, 0.5), (0.9, 0.5), arrowstyle="-|>", mutation_scale=34, color=RED, lw=4))
 fig.savefig("docs/figures/storyboard.png", bbox_inches="tight", pad_inches=0.08)
 print("frames", [f[0] for f in frames], "withdraw robot", rw + 1, "at step", kw)
+
+
+# ------------------------------------------------------------------ column version (poster "Process and Methods")
+FS = 10
+fig = plt.figure(figsize=(7.9, 4.55), dpi=220)
+gs = fig.add_gridspec(3, 5, width_ratios=[1, .12, 1, .12, 1], height_ratios=[1, .27, .2],
+                      wspace=0.04, hspace=0.16, left=0.01, right=0.99, top=0.93, bottom=0.01)
+caps = ["Robots enter at the door;\nguesses (dots) everywhere.",
+        "Counts re-weight guesses;\nthey gather on the source.",
+        f"Team declares. Robot {rw + 1} left when\nworst case + way out hit 0.1 Gy."]
+for j, (k, title, _) in enumerate(frames):
+    r = log[k]
+    ax = fig.add_subplot(gs[0, 2 * j])
+    ax.imshow(rate.T, origin="lower", extent=(0, Wm, 0, Hm), cmap="magma", norm=LogNorm(rate.max() * 1e-5, rate.max()), alpha=0.9)
+    for (x0, y0, x1, y1) in core.layouts[0].rects:
+        ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, color="#9AA5B1", ec=INK, lw=.6, zorder=3))
+    ax.add_patch(Rectangle((dx * c, dy * c), c, c, color="#3FD18A", zorder=4))
+    p = r["parts"]
+    ax.scatter(p[:, 0], p[:, 1], s=2.5, color="#7FE3FF", alpha=0.8, lw=0, zorder=5)
+    ax.scatter(*src, marker="*", s=110, color="#FFD23F", ec=INK, lw=.7, zorder=7)
+    for i in range(core.N):
+        gone = i == rw and k > kw
+        path = traj[:(kw + 1 if gone else k + 1), i]
+        if k > 0:
+            ax.plot(path[:, 0], path[:, 1], color=ROBOT[i], lw=1.2, alpha=0.9, zorder=6)
+        if gone:
+            wo = way_out(log[kw]["cells"][i])
+            ax.plot(wo[:, 0], wo[:, 1] + 0.35, color="white", lw=1.6, ls=(0, (2, 1.5)), zorder=6)
+            robot(ax, *wo[-1] + np.array([-1.4, 1.5]), ROBOT[i], str(i + 1), s=1.35, fs=6)
+        else:
+            same = [q for q in range(i) if np.allclose(traj[k, q], traj[k, i]) and not (q == rw and k > kw)]
+            robot(ax, *(traj[k, i] + 0.75 * len(same) * np.array([0.9, -0.9])), ROBOT[i], str(i + 1), s=1.35, fs=6)
+    if j == 2:
+        m = r["mean"]
+        ax.add_patch(Circle(m[:2], 0.9, fill=False, ec="#FFD23F", lw=1.4, ls="--", zorder=8))
+        ax.text(m[0], m[1] + 2.0, "declared", color="#FFD23F", fontsize=8, fontweight="bold", ha="center", zorder=8)
+        wo = way_out(log[kw]["cells"][rw]); mid = wo[len(wo) // 2]
+        ax.annotate("way out", xy=mid, xytext=(mid[0], mid[1] + 5.5), color="white", fontsize=8, fontweight="bold",
+                    ha="center", arrowprops=dict(arrowstyle="-|>", color="white", lw=1.2), zorder=12)
+    ax.set_xlim(0, Wm); ax.set_ylim(0, Hm); ax.set_xticks([]); ax.set_yticks([])
+    for s_ in ax.spines.values():
+        s_.set_color(INK); s_.set_linewidth(1.2)
+    mins, secs = divmod(r["t"] * int(cfg.step_time), 60)
+    ax.set_title(f"{title}  ({mins}:{secs:02d})", loc="left", fontsize=FS + 1, fontweight="bold", color=INK, pad=3)
+    b = fig.add_subplot(gs[1, 2 * j])
+    d = r["dose"]
+    cols = [GREEN if v < 0.5 * B else ORANGE if v < 0.85 * B else RED for v in d]
+    b.barh(np.arange(core.N)[::-1], d, color=cols, ec=INK, lw=.6, height=0.7)
+    b.axvline(B, color=RED, ls="--", lw=1.2)
+    b.set_xlim(0, B * 1.08); b.set_ylim(-0.6, core.N - 0.4)
+    b.set_yticks(np.arange(core.N)[::-1], [f"R{i + 1}" for i in range(core.N)], fontsize=7)
+    b.set_xticks([0, .05, .1], ["0", ".05", "0.1 Gy"], fontsize=7)
+    b.tick_params(length=2, pad=1)
+    for s_ in ("top", "right"):
+        b.spines[s_].set_visible(False)
+    b.text(B * 0.98, core.N - 0.5, "budget", color=RED, fontsize=7, ha="right", va="top", fontweight="bold")
+    tx = fig.add_subplot(gs[2, 2 * j]); tx.axis("off")
+    tx.text(0.0, 0.92, caps[j], transform=tx.transAxes, ha="left", va="top", fontsize=FS, color=INK, linespacing=1.25)
+    if j < 2:
+        ar = fig.add_subplot(gs[0, 2 * j + 1]); ar.axis("off"); ar.set_xlim(0, 1); ar.set_ylim(0, 1)
+        ar.add_patch(FancyArrowPatch((0.0, 0.5), (1.0, 0.5), arrowstyle="-|>", mutation_scale=14, color=RED, lw=2))
+fig.savefig("docs/figures/storyboard_col.png", bbox_inches="tight", pad_inches=0.03)
