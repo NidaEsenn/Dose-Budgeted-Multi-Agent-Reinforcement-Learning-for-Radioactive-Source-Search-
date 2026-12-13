@@ -1,7 +1,9 @@
 ---
 title: "Safe Cooperative Radiation Source Search: Dose-Budgeted Multi-Agent Reinforcement Learning with a Calibration-Aware Exit Reserve"
 author:
-  - "Nida Esen — Northeastern University"
+  - "Nida Esen"
+  - "Northeastern University, Boston, MA, USA"
+  - "Advisor: Prof. Nadim Saad"
 bibliography: refs.bib
 link-citations: true
 abstract: |
@@ -319,6 +321,10 @@ We fixed the reward so that the success bonus is paid only on a correct declarat
 We studied cooperative radiation source search where each robot has a hard, non-renewable dose budget that must also cover its way out, and where the cost of every action is predicted from the same uncertain source estimate the team is trying to improve. An exit-reserve safety layer makes both rule-based and learned teams meet a 5% mission-level violation target, but a calibration test shows that it is overconfident and safe only because of slack. A calibration-aware layer that adapts its margin online from the robots' dosimeters with adaptive conformal inference reduces miscalibration and keeps violations near 2% under a twofold dose-model error, at a moderate cost in success. A strict, declaration-based success metric gives a more honest picture of localization and exposed a reward loophole in our learned agents.
 
 **Next steps.** (1) Complete the corrected-reward learning study (**[TBD — P2]**) and a full study with 10 seeds and 3,000+ test missions per method. (2) Correct the source of overconfidence in the estimator itself (likelihood tempering by the effective number of independent readings), and combine it with ACI. (3) Improve the declaration decision, which now limits success (e.g. a confirmation measurement before declaring). (4) Unequal budgets: test whether learned teams allocate risk to robots with more remaining budget. (5) Add build-up and correlated dose-model error, and move from the grid world to a physics simulator and real robots.
+
+# Acknowledgments
+
+The author thanks Prof. Nadim Saad for advising this project, and in particular for the suggestion to evaluate localization at several distance thresholds without assuming that the source was found (Section 7.5). Training runs used the Explorer cluster of Northeastern University Research Computing.
 
 # Code and Data Availability
 
