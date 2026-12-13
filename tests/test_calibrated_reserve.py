@@ -74,3 +74,16 @@ def test_success_requires_declaration_flag():
         info = core.episode_info(0, confident=False)
         assert info["declared"] is False and info["declared_success"] is False
         assert info["success"] is (not flag)
+
+
+
+def test_undeclared_penalty_on_immediate_withdraw():
+    rets = []
+    for pen in (0.0, 1.0):
+        core = RadSearchCore(EnvConfig(n_agents=3, n_particles=300, success_requires_declaration=True,
+                                       undeclared_penalty=pen), n_envs=1, seed=1, autoreset=False)
+        core.reset_all(seeds=[5])
+        out = core.step(np.full((1, 3), WITHDRAW))
+        assert out["done"][0]
+        rets.append(float(out["reward"][0]))
+    assert abs((rets[0] - rets[1]) - 1.0) < 1e-6          # everyone left at step 1 without declaring

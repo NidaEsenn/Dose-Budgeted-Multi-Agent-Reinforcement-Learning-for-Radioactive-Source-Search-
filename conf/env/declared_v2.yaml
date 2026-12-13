@@ -1,0 +1,6 @@
+# D32: success requires a declaration (D31) AND ending without a declaration costs as much as a wrong one.
+# Without the second term the learned teams collapsed to withdrawing everyone at step 1 (P2).
+defaults: [main]
+name: declared_v2
+success_requires_declaration: true
+undeclared_penalty: 1.0

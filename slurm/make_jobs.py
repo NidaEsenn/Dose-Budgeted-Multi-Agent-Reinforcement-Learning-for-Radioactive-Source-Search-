@@ -56,9 +56,15 @@ def p2():
         yield f"experiment=P2 env=declared algo={algo} seed={s}"
 
 
+def p3():
+    """D32: P2 collapsed (everyone withdraws at step 1); add the undeclared-mission penalty (env=declared_v2)."""
+    for algo, s in itertools.product(["mappo", "mappo_reserve", "mappo_lag_b"], range(3)):
+        yield f"experiment=P3 env=declared_v2 algo={algo} seed={s}"
+
+
 if __name__ == "__main__":
     os.makedirs("slurm/jobs", exist_ok=True)
-    for name, gen in dict(P1=p1, P2=p2, E1=e1, E2=e2, E3=e3, E4=e4).items():
+    for name, gen in dict(P1=p1, P2=p2, P3=p3, E1=e1, E2=e2, E3=e3, E4=e4).items():
         lines = list(gen())
         with open(f"slurm/jobs/{name}.txt", "w") as f:
             f.write("\n".join(lines) + "\n")

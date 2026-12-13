@@ -81,6 +81,7 @@ class EnvConfig:
     time_penalty: float = 0.005
     success_bonus: float = 1.0
     success_requires_declaration: bool = False  # D31: success (bonus + metric) only when the team declared
+    undeclared_penalty: float = 0.0         # D32: mission ends (all withdrawn / time out) without a declaration
     success_radius: float = 1.0
     dose_penalty_beta: float = 0.0            # fixed-penalty baseline (FR-ALG-05)
     terminate_on_confident: bool = True
@@ -406,6 +407,8 @@ class RadSearchCore:
         reward = reward + cfg.success_bonus * success
         wrong = confident & (err >= cfg.success_radius)
         reward = reward - cfg.wrong_declare_penalty * wrong
+        if cfg.undeclared_penalty > 0:
+            reward = reward - cfg.undeclared_penalty * (done & ~confident)
         if cfg.shaping == "potential":
             reward = reward - np.where(done, cfg.shaping_gamma * phi, 0.0)
         self.ep_return += reward
