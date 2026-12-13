@@ -2,7 +2,6 @@
 title: "Safe Cooperative Radiation Source Search: Dose-Budgeted Multi-Agent Reinforcement Learning with a Calibration-Aware Exit Reserve"
 author:
   - "Nida Esen — Northeastern University"
-date: "CS 6180 Foundations of Generative AI — Final Project Paper — Fall 2026"
 bibliography: refs.bib
 link-citations: true
 abstract: |
