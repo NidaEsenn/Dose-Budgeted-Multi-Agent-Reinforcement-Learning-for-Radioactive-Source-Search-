@@ -2,7 +2,7 @@
 title: "Safe Cooperative Radiation Source Search: Dose-Budgeted Multi-Agent Reinforcement Learning with a Calibration-Aware Exit Reserve"
 author:
   - "Nida Esen"
-  - "Northeastern University, Boston, MA, USA"
+  - "Northeastern University, San Jose, CA, USA"
   - "Advisor: Prof. Nadim Saad"
 bibliography: refs.bib
 link-citations: true

@@ -27,3 +27,15 @@ Added during implementation (on top of the PRD's Section 14 list):
 7. Shielding **build-up factors** are ignored (narrow-beam attenuation): dose
    behind thick obstacles is underestimated. Acceptable for semester 1; check
    with OpenMC in semester 2 (FR-PHY-09).
+
+## Later: ANS Student Conference 2027 submission (decided 13 Dec 2026, do after the term paper)
+
+- Conference: ANS Student Conference 2027, 8–10 April 2027, UC Berkeley. Track: Robotics & Remote Systems
+  (alternatives: Radiation Protection & Shielding; Mathematics & Computation).
+- Deadlines: summary 22 Jan 2027; notification 5 Feb; final 19 Feb. Portal: https://apps.ans.org/esr/student2027/
+- Format: summary of at most 4 pages including references, tables, figures and acknowledgements; ANS template; PDF;
+  no page numbers, headers or footers; title ≤ 10 words; ≤ 3 authors. Sections: Introduction, work, results, few references.
+- Presented orally and as a poster; presenters register and attend.
+- Do not post the work (e.g. arXiv) before the April presentation; ask Prof. Saad about co-authorship.
+- Plan: condense docs/paper/paper.md (problem, reserve layer, calibration test, ACI robustness, 1–2 figures).
+- Call for papers: https://www.ans.org/meetings/file/view-1694/
