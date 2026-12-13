@@ -80,6 +80,7 @@ class EnvConfig:
     err_scale: float = 5.0
     time_penalty: float = 0.005
     success_bonus: float = 1.0
+    success_requires_declaration: bool = False  # D31: success (bonus + metric) only when the team declared
     success_radius: float = 1.0
     dose_penalty_beta: float = 0.0            # fixed-penalty baseline (FR-ALG-05)
     terminate_on_confident: bool = True
@@ -400,6 +401,8 @@ class RadSearchCore:
         truncated = self.t >= cfg.max_steps
         done = confident | all_retired | truncated
         success = done & (err < cfg.success_radius)
+        if cfg.success_requires_declaration:
+            success = success & confident
         reward = reward + cfg.success_bonus * success
         wrong = confident & (err >= cfg.success_radius)
         reward = reward - cfg.wrong_declare_penalty * wrong
@@ -453,12 +456,14 @@ class RadSearchCore:
         S = cov[b, :2, :2] + 1e-9 * np.eye(2)
         dv = self.src[b] - mean[b, :2]
         maha2 = float(dv @ np.linalg.solve(S, dv))
-        success = bool(self.err[b] < self.cfg.success_radius)
+        close = bool(self.err[b] < self.cfg.success_radius)
+        success = close and (confident or not self.cfg.success_requires_declaration)
         return dict(
+            declared=bool(confident), declared_success=bool(confident and close),
             maha2=maha2, covered50=maha2 <= 1.386, covered90=maha2 <= 4.605,
             pos_sigma=float(np.sqrt(max(np.linalg.eigvalsh(S)[-1], 0.0))),
             logdet0=float(self.logdet0[b]), logdet=_pos_logdet(cov[b]),
-            wrong_declare=bool(confident and not success),
+            wrong_declare=bool(confident and not close),
             withdrawn=self.withdrawn[b].tolist(),
             seed=int(self.ep_seed[b]), steps=int(self.t[b]), n_agents=self.N,
             n_obstacles=int(self.nrect[b]), source=self.src[b].tolist(),

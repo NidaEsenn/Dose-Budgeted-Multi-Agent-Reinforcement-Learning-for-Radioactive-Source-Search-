@@ -1,0 +1,6 @@
+# D31: the success bonus is paid only when the team DECLARES the source within the radius.
+# Closes the loophole where withdrawing every robot near a good estimate earned the bonus
+# without the risk of the wrong-declaration penalty (MAPPO-Lagrangian declared in only 45 % of missions).
+defaults: [main]
+name: declared
+success_requires_declaration: true

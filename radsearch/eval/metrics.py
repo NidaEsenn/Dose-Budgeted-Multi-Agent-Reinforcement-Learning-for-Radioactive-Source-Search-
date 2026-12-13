@@ -47,6 +47,8 @@ def episode_metrics(episodes: list[dict], cowardice_fraction: float = 0.1) -> di
         violation_rate=k / n, violation_ci=wilson_interval(k, n),
         per_robot_violation=perv.mean(0).tolist(),
         success_rate=float(succ.mean()), success_ci=wilson_interval(int(succ.sum()), n),
+        declared_success_rate=float(np.mean([e.get("declared_success", False) for e in episodes])),
+        declared_success_ci=wilson_interval(int(sum(e.get("declared_success", False) for e in episodes)), n),
         error_median=float(np.median(err)),
         error_iqr=[float(np.percentile(err, 25)), float(np.percentile(err, 75))],
         time_to_localize_mean=float(ttl.mean()),

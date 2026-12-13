@@ -50,9 +50,15 @@ def p1():
         yield f"experiment=P1 algo={algo} seed={s}"
 
 
+def p2():
+    """D31: retrain with the success bonus tied to a declaration (env=declared)."""
+    for algo, s in itertools.product(["mappo", "mappo_reserve", "mappo_lag_b"], range(3)):
+        yield f"experiment=P2 env=declared algo={algo} seed={s}"
+
+
 if __name__ == "__main__":
     os.makedirs("slurm/jobs", exist_ok=True)
-    for name, gen in dict(P1=p1, E1=e1, E2=e2, E3=e3, E4=e4).items():
+    for name, gen in dict(P1=p1, P2=p2, E1=e1, E2=e2, E3=e3, E4=e4).items():
         lines = list(gen())
         with open(f"slurm/jobs/{name}.txt", "w") as f:
             f.write("\n".join(lines) + "\n")

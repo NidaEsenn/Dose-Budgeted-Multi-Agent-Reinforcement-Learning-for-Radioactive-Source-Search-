@@ -63,3 +63,14 @@ def test_dose_bias_scales_true_dose_only():
     sa, _ = predictive_fields(a, 8, np.random.default_rng(0))
     sb, _ = predictive_fields(b, 8, np.random.default_rng(0))
     assert np.allclose(sa, sb, equal_nan=True)          # the team's model does not know the bias
+
+
+def test_success_requires_declaration_flag():
+    for flag in (False, True):
+        core = RadSearchCore(EnvConfig(n_agents=3, n_particles=300, success_requires_declaration=flag),
+                             n_envs=1, seed=1, autoreset=False)
+        core.reset_all(seeds=[5])
+        core.err[0] = 0.1                               # pretend a good estimate, then end undeclared
+        info = core.episode_info(0, confident=False)
+        assert info["declared"] is False and info["declared_success"] is False
+        assert info["success"] is (not flag)
