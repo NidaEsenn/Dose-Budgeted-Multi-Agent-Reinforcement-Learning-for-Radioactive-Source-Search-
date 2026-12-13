@@ -98,12 +98,22 @@ N = lambda t: (t, {})
 R = lambda t: (t, {"bold": True, "color": RED})
 
 # key message banner under the title
-rect(1.0, 4.35, 34.0, 1.05, INK)
-text(1.2, 4.35, 33.6, [[("A dose reserve cuts robot losses from 30% to 4% at almost no loss in success.  ", {"bold": True, "color": WHITE}),
+M_ = 0.7
+rect(M_, 4.3, 36 - 2 * M_, 1.0, INK)
+text(1.2, 4.3, 33.6, [[("A dose reserve cuts robot losses from 30% to 4% at almost no loss in success.  ", {"bold": True, "color": WHITE}),
                         ("Learning its margin from the robots' own dosimeters keeps losses near 2% even when the dose model is 2× wrong.",
-                         {"color": WHITE})]], size=24, align=PP_ALIGN.CENTER, h=1.05, anchor=MSO_ANCHOR.MIDDLE)
+                         {"color": WHITE})]], size=24, align=PP_ALIGN.CENTER, h=1.0, anchor=MSO_ANCHOR.MIDDLE)
 
-TOP, BOT, M, G = 5.75, 23.45, 0.7, 0.4
+M, G = 0.7, 0.4
+# ---- full-width storyboard: one real test mission in three frames ----
+SB = f"{FIG}/storyboard.png"
+sw, sh_ = Image.open(SB).size
+SBW = 36 - 2 * M - 0.6
+SBH = SBW * sh_ / sw
+rect(M, 5.55, 36 - 2 * M, SBH + 0.3, WHITE)
+s.shapes.add_picture(SB, Inches(M + 0.3), Inches(5.7), Inches(SBW), Inches(SBH))
+
+TOP, BOT = 5.55 + SBH + 0.3 + 0.25, 23.45
 W = (36 - 2 * M - 3 * G) / 4
 X = [M + i * (W + G) for i in range(4)]
 PAD = 0.25
@@ -111,106 +121,104 @@ for x in X:
     rect(x, TOP, W, BOT - TOP, WHITE)
 IW = W - 2 * PAD
 
+
+def cfigure(path, y, frac, caption=None, col=None):
+    """Figure at frac of the column's inner width, centred."""
+    w = IW * frac
+    return figure(path, col + (IW - w) / 2, y, w, caption) if caption is None else _capfig(path, col, y, w, caption)
+
+
+def _capfig(path, col, y, w, caption):
+    yy = figure(path, col + (IW - w) / 2, y, w)
+    return text(col, yy - 0.08, IW, [[(caption, {"italic": True, "color": MUTED})]], size=14, space=0) + 0.04
+
+
 # ---- column 1: background, motivation, goals ----
 x, y = X[0] + PAD, TOP + 0.2
 y = section(x, y, IW, "Background, Motivation, and Goals")
 y = text(x, y, IW, [
-    "Robots are sent into contaminated buildings so that people do not have to go. Their electronics tolerate only a limited "
-    "cumulative dose, and a robot that fails inside is lost with its data and can block the way for others.",
-    [B("Goal: "), N("a robot team finds a lost strong gamma source while every robot keeps enough dose to drive back out.")],
-])
-y = sub(x, y, IW, "The mission")
-y = text(x, y, IW, [
-    "• 4 robots, 20 × 20 m building with concrete walls, one door; one unknown Co-60 source (10–100 TBq).",
-    "• Every 10 s: move, measure or withdraw. Readings get better near the source, and so does the dose.",
-    [N("• "), B("Budget: "), N("0.1 Gy per robot, including the way out.")],
-    [N("• "), B("Target: "), N("a robot over budget (in the field or stranded) in ≤ 5% of missions.")],
-], space=4)
-rect(x, y, IW, 2.2, RED)
-text(x + 0.2, y + 0.1, IW - 0.4, [
-    [("Key idea", {"bold": True, "color": WHITE, "size": 22})],
-    [("A battery can be measured; radiation danger cannot. ", {"bold": True, "color": WHITE}),
-     ("The dose of every move must be predicted from the team's uncertain guess of the source, the same guess it is trying to improve.",
-      {"color": WHITE})],
-], size=19, h=2.05)
-y += 2.4
+    "Robots enter contaminated buildings so people do not have to. Their electronics tolerate only a limited "
+    "cumulative dose; a robot that fails inside is lost and can block the way.",
+    [B("Goal: "), N("4 robots find one unknown Co-60 source (10–100 TBq) in a 20 × 20 m building, while each keeps "),
+     B("≤ 0.1 Gy including the way out"), N(". Target: a robot lost in ≤ 5% of missions.")],
+], size=18, space=5)
+rect(x, y, IW, 1.75, RED)
+text(x + 0.2, y + 0.08, IW - 0.4, [
+    [("Key idea: ", {"bold": True, "color": WHITE, "size": 21}),
+     ("a battery can be measured; radiation danger cannot. ", {"bold": True, "color": WHITE}),
+     ("The dose of every move must be predicted from the team's uncertain guess of the source.", {"color": WHITE})],
+], size=18, h=1.6)
+y += 1.9
 y = sub(x, y, IW, "Research questions")
 y = text(x, y, IW, [
-    [B("RQ1 "), N("Does an exit-reserve safety layer keep failures ≤ 5%, and at what cost in success?")],
-    [B("RQ2 "), N("Is its predicted dose calibrated? If not, can the robots' dosimeters fix it online?")],
-    [B("RQ3 "), N("Does multi-agent RL beat a greedy rule under the same safety layer?")],
-], size=18, space=4)
-y += 0.1
+    [B("RQ1 "), N("Does an exit-reserve layer keep losses ≤ 5%, and at what cost?")],
+    [B("RQ2 "), N("Is its predicted dose calibrated? Can dosimeters fix it online?")],
+    [B("RQ3 "), N("Does multi-agent RL beat a greedy rule under the same layer?")],
+], size=17, space=3)
+y += 0.05
 rect(x, y, IW, BOT - 0.25 - y, INK)
-text(x + 0.2, y + 0.1, IW - 0.4, [
-    [("Our contribution: a calibration-aware reserve", {"bold": True, "color": WHITE, "size": 21})],
-    [("After every step each robot's dosimeter shows the dose it really received. Adaptive conformal inference "
-      "(Gibbs & Candès 2021) turns that into an online safety margin:", {"color": WHITE})],
-    [("θ ← θ + η(#misses − 3%·#checks)", {"bold": True, "color": WHITE})],
-    [("prediction × e", {"bold": True, "color": WHITE}), ("θ", {"bold": True, "color": WHITE, "size": 13})],
-    [("More surprises → bigger margin; fewer → it shrinks back. No offline data, no assumption that the dose model is right.",
-      {"color": WHITE})],
-], size=18, space=5, h=BOT - 0.45 - y)
+text(x + 0.2, y + 0.08, IW - 0.4, [
+    [("Our contribution: a calibration-aware reserve", {"bold": True, "color": WHITE, "size": 20})],
+    [("Each robot's dosimeter shows the dose it really received. Adaptive conformal inference "
+      "(Gibbs & Candès 2021) turns the misses into an online margin:", {"color": WHITE})],
+    [("θ ← θ + η(#misses − 3%·#checks),   prediction × e", {"bold": True, "color": WHITE}),
+     ("θ", {"bold": True, "color": WHITE, "size": 12})],
+    [("More surprises → bigger margin; fewer → it shrinks back. No offline data, and no assumption that the dose model is right "
+      "(tested in finding 3).", {"color": WHITE})],
+], size=20, space=8, h=BOT - 0.4 - y)
 
 # ---- column 2: process and methods (the algorithms) ----
 x, y = X[1] + PAD, TOP + 0.2
 y = section(x, y, IW, "Process and Methods")
 y = sub(x, y, IW, "① Estimate: shared particle filter")
-y = figure(f"{FIG}/alg_filter.png", x, y, IW)
-y = text(x, y, IW, [[B("2,000 guesses θ = (x, y, strength); "), N("each reading re-weights them: "),
-                     B("w ∝ w · p(counts | θ)"), N(", then resample. Declare when the spread is < 0.3 m.")]], size=17)
+y = text(x, y, IW, [[B("2,000 guesses θ = (x, y, strength). "), N("Each reading re-weights them, "),
+                     B("w ∝ w · p(counts | θ)"), N(", then resample (frames 1→2 above). Declare when the spread < 0.3 m.")]], size=17)
 y = sub(x, y, IW, "② Decide: MAPPO, train together, act alone")
-y = figure(f"{FIG}/alg_policy.png", x + 0.8, y, IW - 1.6)
+y = cfigure(f"{FIG}/alg_policy.png", y, 0.6, col=x)
 y = text(x, y, IW, [
-    [B("PPO: "), N("make actions that beat the critic's expectation more likely, clipped (0.2). "),
-     B("MAPPO-Lagrangian: "), N("adds a learned price λ on going over budget. Baseline: greedy information-gain rule.")],
-], size=17)
+    [B("PPO "), N("favours actions that beat the critic's estimate (clip 0.2). "),
+     B("MAPPO-Lagrangian "), N("adds a learned price λ on overdose. Baseline: greedy information-gain rule.")],
+], size=16)
 y = sub(x, y, IW, "③ Check: keep enough dose to get home")
-rect(x, y, IW, 0.8, SOFT, RED)
-text(x, y, IW, [[("used + Q", {"bold": True}), ("97%", {"bold": True, "size": 15}), ("{ next step + way out } ≤ 0.1 Gy", {"bold": True})]],
-     size=24, align=PP_ALIGN.CENTER, h=0.8, anchor=MSO_ANCHOR.MIDDLE)
-y += 0.92
-y = figure(f"{FIG}/alg_reserve.png", x, y, IW,
-           "32 sampled sources: the 97th percentile crosses the budget near the source and the robot withdraws.")
+rect(x, y, IW, 0.72, SOFT, RED)
+text(x, y, IW, [[("used + Q", {"bold": True}), ("97%", {"bold": True, "size": 14}), ("{ next step + way out } ≤ 0.1 Gy", {"bold": True})]],
+     size=22, align=PP_ALIGN.CENTER, h=0.72, anchor=MSO_ANCHOR.MIDDLE)
+y += 0.82
+y = cfigure(f"{FIG}/alg_reserve.png", y, 0.72,
+            "97th pct of 32 samples crosses the budget → withdraw.", col=x)
 
 # ---- column 3: findings ----
 x, y = X[2] + PAD, TOP + 0.2
 y = section(x, y, IW, "Findings and Products")
-y = sub(x, y, IW, "1. The check works (same 1,000 test missions)")
-y = figure(f"{FIG}/p1_results.png", x, y, IW, "Success and safety failures, 95% intervals; dots = training seeds; dashed line = 5% target.")
+y = sub(x, y, IW, "1. The check works (1,000 test missions)")
+y = cfigure(f"{FIG}/p1_results.png", y, 0.80, "95% intervals; dots = training seeds; dashed = 5% target.", col=x)
 y = text(x, y, IW, [
-    [N("• Greedy team without the check loses a robot in "), R("30.4%"), N(" of missions; with it "), R("4.2%"), N(" (CI 3.1–5.6) at 84.6% success.")],
-    [N("• MAPPO-Lagrangian also meets the target (4.3%) with 5 points less success.")],
-    [N("• A layer that "), B("knows"), N(" the true dose: 0% failures at the same success (85.2%).")],
-], size=18, space=4)
+    [N("• Without the check "), R("30.4%"), N(" of missions lose a robot; with it "), R("4.2%"), N(" at 84.6% success.")],
+    [N("• A layer that "), B("knows"), N(" the true dose: 0% losses, same success.")],
+], size=17, space=3)
 y = sub(x, y, IW, "2. But the check is overconfident")
-y = figure(f"{FIG}/calibration_dose.png", x, y, IW, "18,633 decisions. Right: rank of the true dose among 32 predictions; U-shape = too narrow.")
-text(x, y, IW, [[N("True dose exceeds the 97th percentile in "), R("18%"), N(" of decisions, not 3%. "),
-                 B("Safety comes from slack in the budget, not from the prediction.")]], size=18)
+y = cfigure(f"{FIG}/calibration_dose.png", y, 0.92, "Rank of the true dose among 32 predictions; U-shape = too narrow.", col=x)
+text(x, y, IW, [[N("True dose exceeds the 97th pct in "), R("18%"), N(" of decisions, not 3%: "),
+                 B("safety comes from budget slack.")]], size=17)
 
 # ---- column 4: findings (cont.) + conclusion ----
 x, y = X[3] + PAD, TOP + 0.2
 y = sub(x, y, IW, "3. The fix holds when the dose model is wrong")
-y = figure(f"{FIG}/calibrated_robust.png", x, y, IW, "True dose = 1–2 × the model's dose, unknown to the team; 500–1,000 test missions per point.")
-y = text(x, y, IW, [[N("At 2× model error: uncalibrated check "), R("35%"), N(" failures, fixed 1.25× margin 26%, dosimeter-driven layer "),
-                     R("2%"), N(" (success 69–81%).")]], size=18)
-y = sub(x, y, IW, "4. Honest success and learned teams")
-y = text(x, y, IW, [
-    [N("• "), B("Strict success"), N(" (declared and within 1 m): rule 68.8%, calibrated layer 63.6%. Wrong declarations are gross errors (median 2.25 m).")],
-    [N("• Learned teams found two reward loopholes (bonus without declaring; quitting at step 1). Both closed; retrained results: "),
-     ("[pending]", {"bold": True, "color": RED})],
-], size=18, space=4)
-y += 0.1
+y = cfigure(f"{FIG}/calibrated_robust.png", y, 1.0, "True dose = 1–2 × model, unknown to the team.", col=x)
+y = text(x, y, IW, [[N("At 2× error: plain check "), R("35%"), N(" losses, fixed 1.25× margin 26%, dosimeter-driven "),
+                     R("2%"), N(".")],
+                    [B("Strict success "), N("(declared, ≤ 1 m): rule 68.8%, calibrated 63.6%. Learned teams found two reward "
+                     "loopholes; retrained: "), ("[pending]", {"bold": True, "color": RED})]], size=17, space=3)
 y = section(x, y, IW, "Conclusion and Next Steps")
 y = text(x, y, IW, [
-    "• Keep a reserved exit and plan with a high quantile, not the mean.",
-    "• Check whether the safety layer is calibrated; ours was not.",
-    "• Learning the margin from the robots' own dosimeters keeps the team safe when the model is wrong, at a moderate cost in success.",
-    [B("Next: "), N("fix the filter's overconfidence · full study (10 seeds, 3,000+ missions) · unequal budgets · real robots.")],
-], size=18, space=4)
-text(x, BOT - 1.25, IW, [[("References: Gibbs & Candès, NeurIPS 2021 · Yu et al., NeurIPS 2022 · Gu et al., Artif. Intell. 2023 · "
-                           "Proctor et al., J. Nucl. Eng. 2021 · Totten, Portland State Univ. 2023 · Abdelmeguid & Hasan, Robotics 2026",
-                           {"color": MUTED})]], size=12, h=1.0)
+    "• Reserve the way out; plan with a high quantile, not the mean.",
+    "• Check the layer's calibration; ours was overconfident.",
+    "• Dosimeter-learned margins stay safe when the model is wrong.",
+    [B("Next: "), N("filter overconfidence · full study · unequal budgets · real robots.")],
+], size=17, space=3)
+text(x, BOT - 0.95, IW, [[("Gibbs & Candès, NeurIPS 2021 · Yu et al., NeurIPS 2022 · Gu et al., Artif. Intell. 2023 · "
+                           "Proctor et al., J. Nucl. Eng. 2021 · Abdelmeguid & Hasan, Robotics 2026",
+                           {"color": MUTED})]], size=12, h=0.75)
 
 os.makedirs("docs/poster", exist_ok=True)
 prs.save("docs/poster/poster_NU.pptx")
