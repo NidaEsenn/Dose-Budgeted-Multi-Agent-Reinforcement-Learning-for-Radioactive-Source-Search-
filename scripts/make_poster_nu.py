@@ -110,10 +110,10 @@ SB = f"{FIG}/storyboard.png"
 sw, sh_ = Image.open(SB).size
 SBW = 36 - 2 * M - 0.6
 SBH = SBW * sh_ / sw
-rect(M, 5.55, 36 - 2 * M, SBH + 0.3, WHITE)
-s.shapes.add_picture(SB, Inches(M + 0.3), Inches(5.7), Inches(SBW), Inches(SBH))
+rect(M, 5.5, 36 - 2 * M, SBH + 0.3, WHITE)
+s.shapes.add_picture(SB, Inches(M + 0.3), Inches(5.65), Inches(SBW), Inches(SBH))
 
-TOP, BOT = 5.55 + SBH + 0.3 + 0.25, 23.45
+TOP, BOT = 5.5 + SBH + 0.3 + 0.25, 23.45
 W = (36 - 2 * M - 3 * G) / 4
 X = [M + i * (W + G) for i in range(4)]
 PAD = 0.25
@@ -141,20 +141,20 @@ y = text(x, y, IW, [
     "cumulative dose; a robot that fails inside is lost and can block the way.",
     [B("Goal: "), N("4 robots find one unknown Co-60 source (10–100 TBq) in a 20 × 20 m building, while each keeps "),
      B("≤ 0.1 Gy including the way out"), N(". Target: a robot lost in ≤ 5% of missions.")],
-], size=18, space=5)
-rect(x, y, IW, 1.75, RED)
+], size=20, space=6)
+rect(x, y, IW, 1.95, RED)
 text(x + 0.2, y + 0.08, IW - 0.4, [
     [("Key idea: ", {"bold": True, "color": WHITE, "size": 21}),
      ("a battery can be measured; radiation danger cannot. ", {"bold": True, "color": WHITE}),
      ("The dose of every move must be predicted from the team's uncertain guess of the source.", {"color": WHITE})],
-], size=18, h=1.6)
-y += 1.9
+], size=20, h=1.8)
+y += 2.1
 y = sub(x, y, IW, "Research questions")
 y = text(x, y, IW, [
     [B("RQ1 "), N("Does an exit-reserve layer keep losses ≤ 5%, and at what cost?")],
     [B("RQ2 "), N("Is its predicted dose calibrated? Can dosimeters fix it online?")],
     [B("RQ3 "), N("Does multi-agent RL beat a greedy rule under the same layer?")],
-], size=17, space=3)
+], size=19, space=4)
 y += 0.05
 rect(x, y, IW, BOT - 0.25 - y, INK)
 text(x + 0.2, y + 0.08, IW - 0.4, [
@@ -174,7 +174,7 @@ y = sub(x, y, IW, "① Estimate: shared particle filter")
 y = text(x, y, IW, [[B("2,000 guesses θ = (x, y, strength). "), N("Each reading re-weights them, "),
                      B("w ∝ w · p(counts | θ)"), N(", then resample (frames 1→2 above). Declare when the spread < 0.3 m.")]], size=17)
 y = sub(x, y, IW, "② Decide: MAPPO, train together, act alone")
-y = cfigure(f"{FIG}/alg_policy.png", y, 0.6, col=x)
+y = cfigure(f"{FIG}/alg_policy.png", y, 0.72, col=x)
 y = text(x, y, IW, [
     [B("PPO "), N("favours actions that beat the critic's estimate (clip 0.2). "),
      B("MAPPO-Lagrangian "), N("adds a learned price λ on overdose. Baseline: greedy information-gain rule.")],
@@ -184,20 +184,20 @@ rect(x, y, IW, 0.72, SOFT, RED)
 text(x, y, IW, [[("used + Q", {"bold": True}), ("97%", {"bold": True, "size": 14}), ("{ next step + way out } ≤ 0.1 Gy", {"bold": True})]],
      size=22, align=PP_ALIGN.CENTER, h=0.72, anchor=MSO_ANCHOR.MIDDLE)
 y += 0.82
-y = cfigure(f"{FIG}/alg_reserve.png", y, 0.72,
+y = cfigure(f"{FIG}/alg_reserve.png", y, 0.88,
             "97th pct of 32 samples crosses the budget → withdraw.", col=x)
 
 # ---- column 3: findings ----
 x, y = X[2] + PAD, TOP + 0.2
 y = section(x, y, IW, "Findings and Products")
 y = sub(x, y, IW, "1. The check works (1,000 test missions)")
-y = cfigure(f"{FIG}/p1_results.png", y, 0.80, "95% intervals; dots = training seeds; dashed = 5% target.", col=x)
+y = cfigure(f"{FIG}/p1_results.png", y, 0.9, "95% intervals; dots = training seeds; dashed = 5% target.", col=x)
 y = text(x, y, IW, [
     [N("• Without the check "), R("30.4%"), N(" of missions lose a robot; with it "), R("4.2%"), N(" at 84.6% success.")],
     [N("• A layer that "), B("knows"), N(" the true dose: 0% losses, same success.")],
 ], size=17, space=3)
 y = sub(x, y, IW, "2. But the check is overconfident")
-y = cfigure(f"{FIG}/calibration_dose.png", y, 0.92, "Rank of the true dose among 32 predictions; U-shape = too narrow.", col=x)
+y = cfigure(f"{FIG}/calibration_dose.png", y, 1.0, "Rank of the true dose among 32 predictions; U-shape = too narrow.", col=x)
 text(x, y, IW, [[N("True dose exceeds the 97th pct in "), R("18%"), N(" of decisions, not 3%: "),
                  B("safety comes from budget slack.")]], size=17)
 
@@ -208,14 +208,14 @@ y = cfigure(f"{FIG}/calibrated_robust.png", y, 1.0, "True dose = 1–2 × model,
 y = text(x, y, IW, [[N("At 2× error: plain check "), R("35%"), N(" losses, fixed 1.25× margin 26%, dosimeter-driven "),
                      R("2%"), N(".")],
                     [B("Strict success "), N("(declared, ≤ 1 m): rule 68.8%, calibrated 63.6%. Learned teams found two reward "
-                     "loopholes; retrained: "), ("[pending]", {"bold": True, "color": RED})]], size=17, space=3)
+                     "loopholes; retrained: "), ("[pending]", {"bold": True, "color": RED})]], size=19, space=5)
 y = section(x, y, IW, "Conclusion and Next Steps")
 y = text(x, y, IW, [
     "• Reserve the way out; plan with a high quantile, not the mean.",
     "• Check the layer's calibration; ours was overconfident.",
     "• Dosimeter-learned margins stay safe when the model is wrong.",
     [B("Next: "), N("filter overconfidence · full study · unequal budgets · real robots.")],
-], size=17, space=3)
+], size=19, space=5)
 text(x, BOT - 0.95, IW, [[("Gibbs & Candès, NeurIPS 2021 · Yu et al., NeurIPS 2022 · Gu et al., Artif. Intell. 2023 · "
                            "Proctor et al., J. Nucl. Eng. 2021 · Abdelmeguid & Hasan, Robotics 2026",
                            {"color": MUTED})]], size=12, h=0.75)
