@@ -214,7 +214,8 @@ y = text(x, y, IW, [
     [N("• "), B("Strict success"), N(" (declared and within 1 m): rule 68.8%, calibrated layer 63.6%. Wrong declarations are gross errors (median 2.25 m).")],
     [N("• Learned teams found two reward loopholes (bonus without declaring; quitting at step 1). After closing both: "),
      B("MAPPO-Lagrangian "), R("72.6%"), N(" strict success at 5.7% failures (rule 68.8% / 4.2%); unconstrained MAPPO 88.4% but "),
-     R("32%"), N(" failures. One seed each; MAPPO + reserve still training.")],
+     R("32%"), N(" failures; "), B("MAPPO + reserve"), N(" 85.6% at "), R("10%"),
+     N(" failures: the uncalibrated check does not hold for a bolder learned team. One seed each.")],
 ], size=18, space=4)
 y += 0.1
 y = section(x, y, IW, "Conclusion and Next Steps")

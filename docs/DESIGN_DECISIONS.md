@@ -693,3 +693,7 @@ MAPPO + reserve (`slurm/jobs/P3.txt`).
 MAPPO-Lagrangian: strict success 72.6% [69.8, 75.3], declared 91.9%, wrong declarations 19.3%, violations 5.7% [4.4, 7.3].
 MAPPO (no constraint): strict 88.4% [86.3, 90.2], declared 96.3%, wrong 7.9%, violations 32.2%.
 Reference rule for comparison: strict 68.8%, violations 4.2%. No collapse in any P3 run.
+MAPPO + reserve: strict 85.6% [83.3, 87.6], declared 95.0%, wrong 9.4%, violations 10.0% [8.3, 12.0], withdraw 19.7%.
+The uncalibrated reserve layer keeps the rule at 4.2% but not the learned policy: the learned team uses the budget
+more fully, the slack disappears and the 18% exceedance rate (D29 calibration test) turns into violations.
+Next: MAPPO with the ACI layer as its safety layer.

@@ -109,8 +109,10 @@ loophole and retrain. After a second loophole (ending the mission at
 once) was also closed, the retrained MAPPO-Lagrangian declares in 92% of
 missions and reaches 72.6% strict success, above the rule’s 68.8%, at
 5.7% violations; unconstrained MAPPO reaches 88.4% strict success but
-loses a robot in 32.2% of missions (one training seed each; MAPPO +
-reserve is still training).</p>
+loses a robot in 32.2% of missions, and MAPPO with the same reserve
+layer as the rule reaches 85.6% strict success at 10.0% violations,
+which shows that the uncalibrated layer does not transfer its safety to
+a more aggressive learned policy (one training seed each).</p>
 </div>
 </header>
 <h1 id="introduction">1 Introduction</h1>
@@ -1189,7 +1191,7 @@ we retrained all three learned methods (same hyperparameters).</p>
 requires a declaration; ending without a declaration costs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>),
 same 1,000 test missions, one training seed each; 95% Wilson intervals
-in brackets. MAPPO + reserve is still training.</p>
+in brackets.</p>
 <table>
 <colgroup>
 <col style="width: 20%" />
@@ -1238,10 +1240,10 @@ in brackets. MAPPO + reserve is still training.</p>
 </tr>
 <tr class="odd">
 <td>MAPPO + reserve (P3)</td>
-<td>[TBD — training]</td>
-<td>[TBD]</td>
-<td>[TBD]</td>
-<td>[TBD]</td>
+<td><strong>85.6%</strong> [83.3, 87.6]</td>
+<td>95.0%</td>
+<td>9.4%</td>
+<td>10.0% [8.3, 12.0]</td>
 </tr>
 </tbody>
 </table>
@@ -1262,10 +1264,22 @@ without any safety layer (30.4%). Searching aggressively near the source
 is what makes the estimate good, and it is also what overdoses the
 robots. Together, the two learned policies suggest that learning can
 improve the search itself, but only the constrained variant does so near
-the safety target. These are single-seed results: the full comparison
-needs the three-seed P3 runs on the cluster, and MAPPO + reserve, which
-combines the learned search with the same reserve layer as the rule, is
-still training.</p>
+the safety target. MAPPO + reserve combines the learned search with the
+same reserve layer as the rule. It keeps most of the success of
+unconstrained MAPPO (85.6% strict success, 9.4% wrong declarations) and
+cuts its violations by more than two thirds, from 32.2% to 10.0% [8.3,
+12.0]; the layer withdraws a robot in 19.7% of missions. But 10.0% is
+twice the 5% target, while the same layer keeps the rule at 4.2%. This
+is the failure mode predicted by the calibration test (Section 7.2): the
+layer’s 97th-percentile prediction is exceeded about 18% of the time,
+and the rule stays safe only because it rarely drives close to the edge
+of its budget. The learned policy learns to use the budget much more
+fully, so the slack disappears and the miscalibration becomes
+violations. This is a direct argument for the calibration-aware layer
+(Section 7.4) as the safety layer for learned teams; combining MAPPO
+with the ACI layer is the next experiment. These are single-seed
+results, and the full comparison needs the three-seed P3 runs on the
+cluster.</p>
 <h1 id="discussion-and-limitations">8 Discussion and Limitations</h1>
 <p><strong>What we can claim.</strong> A quantile-based exit-reserve
 layer turns an unsafe search team (30% violations) into one that meets a
@@ -1283,14 +1297,17 @@ overconfidence about the source position.</p>
 <p><strong>What we cannot claim yet.</strong> (i) That learning beats a
 simple rule: after the reward fix, MAPPO-Lagrangian beats the rule on
 strict success (72.6% vs. 68.8%) at a slightly higher violation rate
-(5.7% vs. 4.2%), but this is one training seed, and MAPPO + reserve, the
-comparison at equal safety layer, is still training (RQ3). (ii) That
-violations are reliably below 5% with high confidence: separating 4%
-from 5% needs about 3,000 missions per method, and the reference rule’s
-interval [3.1, 5.6] still includes 5%. (iii) A formal guarantee for ACI
-in our setting: its guarantee is on long-run exceedance frequency of a
-single sequence, while a mission is short (θ is reset each mission) and
-the score is only observed for robots that moved.</p>
+(5.7% vs. 4.2%), but this is one training seed. At equal safety layer,
+MAPPO + reserve beats the rule on strict success by 17 points (85.6%
+vs. 68.8%) but violates twice as often (10.0% vs. 4.2%), so we cannot
+yet claim a learned team that is both better and equally safe (RQ3).
+(ii) That violations are reliably below 5% with high confidence:
+separating 4% from 5% needs about 3,000 missions per method, and the
+reference rule’s interval [3.1, 5.6] still includes 5%. (iii) A formal
+guarantee for ACI in our setting: its guarantee is on long-run
+exceedance frequency of a single sequence, while a mission is short (θ
+is reset each mission) and the score is only observed for robots that
+moved.</p>
 <p><strong>Limitations of the setting.</strong> The world is a 2-D grid
 with straight-line attenuation and no build-up from scattered photons,
 so the real dose behind shielding would be higher than the model
@@ -1310,26 +1327,29 @@ much scrutiny as the algorithm.</p>
 hard, non-renewable dose budget that must also cover its way out, and
 where the cost of every action is predicted from the same uncertain
 source estimate the team is trying to improve. An exit-reserve safety
-layer makes both rule-based and learned teams meet a 5% mission-level
-violation target, but a calibration test shows that it is overconfident
-and safe only because of slack. A calibration-aware layer that adapts
-its margin online from the robots’ dosimeters with adaptive conformal
-inference reduces miscalibration and keeps violations near 2% under a
-twofold dose-model error, at a moderate cost in success. A strict,
-declaration-based success metric gives a more honest picture of
+layer brings the rule-based team to a 5% mission-level violation target,
+but a calibration test shows that it is overconfident and safe only
+because of slack; with a learned policy that uses the budget more fully,
+the same layer allows 10% violations. A calibration-aware layer that
+adapts its margin online from the robots’ dosimeters with adaptive
+conformal inference reduces miscalibration and keeps violations near 2%
+under a twofold dose-model error, at a moderate cost in success. A
+strict, declaration-based success metric gives a more honest picture of
 localization and exposed two reward loopholes in our learned agents.
 After both were closed, MAPPO-Lagrangian beat the rule on strict success
 (72.6% vs. 68.8%) at a slightly higher violation rate, while
 unconstrained MAPPO found the source most often but lost a robot in a
-third of missions.</p>
-<p><strong>Next steps.</strong> (1) Complete the corrected-reward
-learning study (three seeds per method, MAPPO + reserve) and a full
-study with 10 seeds and 3,000+ test missions per method. (2) Correct the
-source of overconfidence in the estimator itself (likelihood tempering
-by the effective number of independent readings), and combine it with
-ACI. (3) Improve the declaration decision, which now limits success
-(e.g. a confirmation measurement before declaring). (4) Unequal budgets:
-test whether learned teams allocate risk to robots with more remaining
+third of missions, and MAPPO with the reserve layer kept most of that
+success (85.6%) at 10% violations.</p>
+<p><strong>Next steps.</strong> (1) Train MAPPO with the
+calibration-aware (ACI) layer, complete the corrected-reward learning
+study with three seeds per method, and a full study with 10 seeds and
+3,000+ test missions per method. (2) Correct the source of
+overconfidence in the estimator itself (likelihood tempering by the
+effective number of independent readings), and combine it with ACI. (3)
+Improve the declaration decision, which now limits success (e.g. a
+confirmation measurement before declaring). (4) Unequal budgets: test
+whether learned teams allocate risk to robots with more remaining
 budget. (5) Add build-up and correlated dose-model error, and move from
 the grid world to a physics simulator and real robots.</p>
 <h1 id="acknowledgments">Acknowledgments</h1>
