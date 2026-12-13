@@ -627,3 +627,35 @@ the rule is safe only because of slack, and the reference rule's violation CI (3
 2. Cost: 3.4 points of success at bias 1.0, 8–10 points under bias (vs the reference, which then fails 19–35 %).
    Most of it comes from wrong declarations (earlier withdrawals → fewer readings near the source).
 3. The remaining gap to the oracle (≈ 4–9 points) is the target for learned policies (MAPPO + ACI layer, next).
+
+## D30 — Success at other distance thresholds; "found" must mean "declared" (advisor feedback)
+
+*Date: 2026-12-13 · Script: `scripts/success_radius.py`, `scripts/make_figure_success_radius.py` · Results: `docs/results/success_radius.json` ·
+Figure: `docs/figures/success_radius.png`*
+
+**Advisor:** do not assume the source was found; test distance thresholds other than 1 m.
+
+**What the metric did so far.** A mission ends when the team declares (position spread < 0.3 m), when every robot
+has withdrawn, or at the time limit; `success` = final estimate within 1 m — **whether or not the team declared**.
+19–22 % of missions end without a declaration (all robots withdrew or time ran out), and their final estimate is
+often close (median 0.53–0.57 m), so they were counted as successes.
+
+**Strict success (declared AND within r)**, same 1,000 test missions (rule-based policies: behaviour does not depend on r):
+
+| r (m) | 0.25 | 0.5 | 0.75 | 1.0 | 1.5 | 2.0 | 3.0 | 5.0 |
+|---|---|---|---|---|---|---|---|---|
+| Reference rule | 35.2 | 54.5 | 64.7 | **68.8** | 72.2 | 73.8 | 76.0 | 78.8 |
+| ACI η 0.1 | 31.2 | 50.1 | 60.1 | **63.6** | 67.8 | 69.3 | 72.0 | 74.9 |
+| Oracle | 38.8 | 62.8 | 72.4 | **75.8** | 78.6 | 80.4 | 83.0 | 85.2 |
+
+Declared: reference 81.1 %, ACI 78.0 %, oracle 88.4 %. Final-estimate error, reference: median 0.35 m, 90th pct 1.63 m;
+wrong declarations are far off (median 2.25 m), i.e. confident and wrong, not near misses.
+
+**Decisions**
+1. Report both metrics; the headline success becomes the strict one (declared and within r), with the r-curve.
+2. 1 m is not a sweet spot: success keeps rising slowly beyond 1 m (+10 points from 1 to 5 m strict) because
+   wrong declarations are gross errors, so no threshold choice hides them.
+3. The ordering ACI < reference < oracle holds at every r; ACI's cost (≈ 5 points strict at 1 m) is larger than
+   the loose metric suggested (3.4), because ACI withdraws more robots → more missions end undeclared.
+4. Undeclared missions are a new target: a team that has withdrawn everyone could still declare its best estimate
+   with a confidence level instead of silently ending.
