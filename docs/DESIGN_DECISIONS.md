@@ -676,3 +676,20 @@ the bonus is paid only on a correct declaration. Episode info reports
 **Retraining (P2).** `slurm/jobs/P2.txt`: MAPPO, MAPPO + reserve and
 MAPPO-Lagrangian B × 3 seeds with `env=declared`. Two MAPPO-Lagrangian seeds
 and one MAPPO + reserve seed also run locally as a backup. Results pending.
+
+## D32 — Penalty for ending a mission without a declaration (P3)
+
+**Problem.** With D31 (success bonus only on a declaration), MAPPO-Lagrangian P2 runs collapsed after ~100k steps:
+every robot withdrew at step 1 (episode length 1, success 0, return ≈ +1.5, entropy → 0). Potential shaping
+uses Φ(s) = −err/5 and Φ(terminal) = 0, so ending at once pays −Φ(s0) = err0/5, while searching risks the −1
+wrong-declaration penalty.
+
+**Decision.** `undeclared_penalty = 1.0` (`conf/env/declared_v2.yaml`): a mission that ends without a
+declaration costs −1, the same as a wrong declaration. Declarations are triggered by the filter (σ < 0.3 m), not
+by the policy, so this does not reward guessing. Experiment P3 retrains MAPPO, MAPPO-Lagrangian and
+MAPPO + reserve (`slurm/jobs/P3.txt`).
+
+**First results (1,000 test missions, seed 0; `docs/results/p3_learned_strict.json`).**
+MAPPO-Lagrangian: strict success 72.6% [69.8, 75.3], declared 91.9%, wrong declarations 19.3%, violations 5.7% [4.4, 7.3].
+MAPPO (no constraint): strict 88.4% [86.3, 90.2], declared 96.3%, wrong 7.9%, violations 32.2%.
+Reference rule for comparison: strict 68.8%, violations 4.2%. No collapse in any P3 run.

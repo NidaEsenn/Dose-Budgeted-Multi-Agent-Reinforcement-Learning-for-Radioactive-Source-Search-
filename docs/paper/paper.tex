@@ -139,9 +139,13 @@ true dose is 1.5--2× the modelled dose, where the uncalibrated layer
 fails in 19--35\% of missions. Following our advisor's feedback we also
 report a strict success metric (the team must \emph{declare} the source
 within \emph{r} metres), which exposes a reward loophole that our
-learned agents had exploited; we close the loophole and retrain.
-\textbf{{[}TBD: one sentence with the retrained MAPPO / MAPPO-Lagrangian
-/ MAPPO + reserve results under the strict metric.{]}}
+learned agents had exploited; we close the loophole and retrain. After a
+second loophole (ending the mission at once) was also closed, the
+retrained MAPPO-Lagrangian declares in 92\% of missions and reaches
+72.6\% strict success, above the rule's 68.8\%, at 5.7\% violations;
+unconstrained MAPPO reaches 88.4\% strict success but loses a robot in
+32.2\% of missions (one training seed each; MAPPO + reserve is still
+training).
 \end{abstract}
 
 \hypertarget{introduction}{%
@@ -845,8 +849,7 @@ Greedy, withdraw on the posterior \emph{mean} (300 missions) & 84\% &
 {[}82.2, 86.7{]} & \textbf{4.2\%} {[}3.1, 5.6{]} & 12.3\% \\
 MAPPO, no constraint & 80.7\% (77.9--84.8) & 19.0\% & 8.0\% \\
 MAPPO-Lagrangian & 79.6\% (78.0--81.9) & 4.3\% (3.2--4.9) & 6.7\% \\
-MAPPO + reserve layer & \textbf{{[}TBD --- P2 run{]}} &
-\textbf{{[}TBD{]}} & \textbf{{[}TBD{]}} \\
+MAPPO + reserve layer & see Table 7 (retrained) & & \\
 \end{longtable}
 
 \begin{figure}
@@ -1145,12 +1148,32 @@ penalty. This is a textbook case of reward misspecification
 the agents optimized what we wrote, not what we meant.
 
 We fixed the reward so that the success bonus is paid only on a correct
-declaration and retrained MAPPO, MAPPO-Lagrangian and MAPPO + reserve
-(P2; same hyperparameters, 3 seeds each).
+declaration (P2). The agents then found a second loophole within about
+100k environment steps: every robot withdrew at the first step, the
+mission ended with length 1 and success 0, yet the return was about
++1.5. The cause is the potential-based shaping term
+(\protect\hyperlink{ref-ng1999shaping}{Ng et al., 1999}). With
+\(\Phi(s) = -\text{err}(s)/5\) and \(\Phi = 0\) at termination, ending
+the mission at once pays \(-\Phi(s_0) = \text{err}_0/5\), the full
+shaping reward of a perfect estimate, while continuing to search risked
+the \(-1\) wrong-declaration penalty. Shaping of this form preserves the
+optimal policy under the assumptions of Ng et al.
+(\protect\hyperlink{ref-ng1999shaping}{1999}), but here the agents can
+end the episode themselves, and setting \(\Phi = 0\) at every terminal
+state gives a mission that ends \emph{without} solving the task the same
+potential as a perfect estimate. We therefore added a penalty of \(-1\)
+for a mission that ends without a declaration, the same as a wrong
+declaration (P3). This matches the real task, in which leaving without
+naming the source is a failure, and it does not encourage guessing,
+because the declaration itself is triggered by the filter's confidence
+(\(\sigma < 0.3\) m), not chosen by the policy. With this reward no
+collapse occurred, and we retrained all three learned methods (same
+hyperparameters).
 
-\textbf{Table 7.} Retrained learned policies (P2, success requires
-declaration), same 1,000 test missions. \textbf{{[}TBD --- fill in when
-the P2 runs finish.{]}}
+\textbf{Table 7.} Retrained learned policies (P3: success requires a
+declaration; ending without a declaration costs \(-1\)), same 1,000 test
+missions, one training seed each; 95\% Wilson intervals in brackets.
+MAPPO + reserve is still training.
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
@@ -1176,15 +1199,36 @@ Violations
 \endlastfoot
 Reference rule (for comparison) & 68.8\% & 81.1\% & 12.3\% & 4.2\% \\
 ACI layer (for comparison) & 63.6\% & 78.0\% & 14.4\% & 1.4\% \\
-MAPPO (P2) & {[}TBD{]} & {[}TBD{]} & {[}TBD{]} & {[}TBD{]} \\
-MAPPO-Lagrangian (P2) & {[}TBD{]} & {[}TBD{]} & {[}TBD{]} & {[}TBD{]} \\
-MAPPO + reserve (P2) & {[}TBD{]} & {[}TBD{]} & {[}TBD{]} & {[}TBD{]} \\
+MAPPO, no constraint (P3) & \textbf{88.4\%} {[}86.3, 90.2{]} & 96.3\% &
+7.9\% & 32.2\% {[}29.4, 35.2{]} \\
+MAPPO-Lagrangian (P3) & \textbf{72.6\%} {[}69.8, 75.3{]} & 91.9\% &
+19.3\% & 5.7\% {[}4.4, 7.3{]} \\
+MAPPO + reserve (P3) & {[}TBD --- training{]} & {[}TBD{]} & {[}TBD{]} &
+{[}TBD{]} \\
 \end{longtable}
 
-\textbf{{[}TBD --- 1--2 paragraphs interpreting Table 7: does the
-corrected reward raise the declaration rate of the learned teams; does
-any learned team reach the rule's strict success at equal violations
-(RQ3)?{]}}
+The corrected reward changes the learned teams completely.
+MAPPO-Lagrangian now declares in 91.9\% of missions instead of 45.5\%,
+and its strict success rises from 38.9\% to 72.6\%. This is the first
+learned team that beats the reference rule on the strict metric (72.6\%
+{[}69.8, 75.3{]} vs.~68.8\%), with a moderately higher violation rate
+(5.7\% {[}4.4, 7.3{]} vs.~4.2\%) whose interval still contains the 5\%
+target. It declares more often than the rule, and more of its
+declarations are wrong (19.3\% of missions vs.~12.3\%), so part of the
+gain comes from accepting more declaration risk.
+
+Unconstrained MAPPO shows the other end of the trade-off. It reaches
+88.4\% strict success, about 20 points above the rule and the highest of
+any method in this study, with few wrong declarations (7.9\%), but it
+loses a robot in 32.2\% of missions, the same level as the greedy rule
+without any safety layer (30.4\%). Searching aggressively near the
+source is what makes the estimate good, and it is also what overdoses
+the robots. Together, the two learned policies suggest that learning can
+improve the search itself, but only the constrained variant does so near
+the safety target. These are single-seed results: the full comparison
+needs the three-seed P3 runs on the cluster, and MAPPO + reserve, which
+combines the learned search with the same reserve layer as the rule, is
+still training.
 
 \hypertarget{discussion-and-limitations}{%
 \section{8 Discussion and
@@ -1205,8 +1249,10 @@ while the success ceiling (\textasciitilde85\%) is set by the
 estimator's overconfidence about the source position.
 
 \textbf{What we cannot claim yet.} (i) That learning beats a simple
-rule: in the pilot it did not, and the strict-metric comparison after
-fixing the reward is pending (RQ3, \textbf{{[}TBD{]}}). (ii) That
+rule: after the reward fix, MAPPO-Lagrangian beats the rule on strict
+success (72.6\% vs.~68.8\%) at a slightly higher violation rate (5.7\%
+vs.~4.2\%), but this is one training seed, and MAPPO + reserve, the
+comparison at equal safety layer, is still training (RQ3). (ii) That
 violations are reliably below 5\% with high confidence: separating 4\%
 from 5\% needs about 3,000 missions per method, and the reference rule's
 interval {[}3.1, 5.6{]} still includes 5\%. (iii) A formal guarantee for
@@ -1244,18 +1290,22 @@ its margin online from the robots' dosimeters with adaptive conformal
 inference reduces miscalibration and keeps violations near 2\% under a
 twofold dose-model error, at a moderate cost in success. A strict,
 declaration-based success metric gives a more honest picture of
-localization and exposed a reward loophole in our learned agents.
+localization and exposed two reward loopholes in our learned agents.
+After both were closed, MAPPO-Lagrangian beat the rule on strict success
+(72.6\% vs.~68.8\%) at a slightly higher violation rate, while
+unconstrained MAPPO found the source most often but lost a robot in a
+third of missions.
 
 \textbf{Next steps.} (1) Complete the corrected-reward learning study
-(\textbf{{[}TBD --- P2{]}}) and a full study with 10 seeds and 3,000+
-test missions per method. (2) Correct the source of overconfidence in
-the estimator itself (likelihood tempering by the effective number of
-independent readings), and combine it with ACI. (3) Improve the
-declaration decision, which now limits success (e.g.~a confirmation
-measurement before declaring). (4) Unequal budgets: test whether learned
-teams allocate risk to robots with more remaining budget. (5) Add
-build-up and correlated dose-model error, and move from the grid world
-to a physics simulator and real robots.
+(three seeds per method, MAPPO + reserve) and a full study with 10 seeds
+and 3,000+ test missions per method. (2) Correct the source of
+overconfidence in the estimator itself (likelihood tempering by the
+effective number of independent readings), and combine it with ACI. (3)
+Improve the declaration decision, which now limits success (e.g.~a
+confirmation measurement before declaring). (4) Unequal budgets: test
+whether learned teams allocate risk to robots with more remaining
+budget. (5) Add build-up and correlated dose-model error, and move from
+the grid world to a physics simulator and real robots.
 
 \hypertarget{acknowledgments}{%
 \section{Acknowledgments}\label{acknowledgments}}
