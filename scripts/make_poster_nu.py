@@ -126,7 +126,6 @@ y = text(x, y, IW, [
     [N("• "), B("Budget: "), N("0.1 Gy per robot, including the way out.")],
     [N("• "), B("Target: "), N("a robot over budget (in the field or stranded) in ≤ 5% of missions.")],
 ], space=4)
-y = figure(f"{FIG}/particles.png", x, y, IW, "The team's shared belief: 2,000 guesses of (x, y, strength) shrink onto the source.")
 rect(x, y, IW, 2.2, RED)
 text(x + 0.2, y + 0.1, IW - 0.4, [
     [("Key idea", {"bold": True, "color": WHITE, "size": 22})],
@@ -136,37 +135,43 @@ text(x + 0.2, y + 0.1, IW - 0.4, [
 ], size=19, h=2.05)
 y += 2.4
 y = sub(x, y, IW, "Research questions")
-text(x, y, IW, [
+y = text(x, y, IW, [
     [B("RQ1 "), N("Does an exit-reserve safety layer keep failures ≤ 5%, and at what cost in success?")],
     [B("RQ2 "), N("Is its predicted dose calibrated? If not, can the robots' dosimeters fix it online?")],
     [B("RQ3 "), N("Does multi-agent RL beat a greedy rule under the same safety layer?")],
 ], size=18, space=4)
+y += 0.1
+rect(x, y, IW, BOT - 0.25 - y, INK)
+text(x + 0.2, y + 0.1, IW - 0.4, [
+    [("Our contribution: a calibration-aware reserve", {"bold": True, "color": WHITE, "size": 21})],
+    [("After every step each robot's dosimeter shows the dose it really received. Adaptive conformal inference "
+      "(Gibbs & Candès 2021) turns that into an online safety margin:", {"color": WHITE})],
+    [("θ ← θ + η(#misses − 3%·#checks)", {"bold": True, "color": WHITE})],
+    [("prediction × e", {"bold": True, "color": WHITE}), ("θ", {"bold": True, "color": WHITE, "size": 13})],
+    [("More surprises → bigger margin; fewer → it shrinks back. No offline data, no assumption that the dose model is right.",
+      {"color": WHITE})],
+], size=18, space=5, h=BOT - 0.45 - y)
 
-# ---- column 2: process and methods ----
+# ---- column 2: process and methods (the algorithms) ----
 x, y = X[1] + PAD, TOP + 0.2
 y = section(x, y, IW, "Process and Methods")
-y = sub(x, y, IW, "Every 10 s: estimate → decide → check")
-y = figure(f"{FIG}/alg_overview.png", x, y, IW)
+y = sub(x, y, IW, "① Estimate: shared particle filter")
+y = figure(f"{FIG}/alg_filter.png", x, y, IW)
+y = text(x, y, IW, [[B("2,000 guesses θ = (x, y, strength); "), N("each reading re-weights them: "),
+                     B("w ∝ w · p(counts | θ)"), N(", then resample. Declare when the spread is < 0.3 m.")]], size=17)
+y = sub(x, y, IW, "② Decide: MAPPO, train together, act alone")
+y = figure(f"{FIG}/alg_policy.png", x + 0.8, y, IW - 1.6)
 y = text(x, y, IW, [
-    [B("Estimate: "), N("particle filter shared by the team; declare when the spread is < 0.3 m.")],
-    [B("Decide: "), N("greedy information-gain rule, MAPPO (shared policy, centralised critic) or MAPPO-Lagrangian (a learned price on going over budget).")],
-], size=18, space=4)
-y = sub(x, y, IW, "Safety check: keep enough dose to get home")
-rect(x, y, IW, 0.85, SOFT, RED)
+    [B("PPO: "), N("make actions that beat the critic's expectation more likely, clipped (0.2). "),
+     B("MAPPO-Lagrangian: "), N("adds a learned price λ on going over budget. Baseline: greedy information-gain rule.")],
+], size=17)
+y = sub(x, y, IW, "③ Check: keep enough dose to get home")
+rect(x, y, IW, 0.8, SOFT, RED)
 text(x, y, IW, [[("used + Q", {"bold": True}), ("97%", {"bold": True, "size": 15}), ("{ next step + way out } ≤ 0.1 Gy", {"bold": True})]],
-     size=24, align=PP_ALIGN.CENTER, h=0.85, anchor=MSO_ANCHOR.MIDDLE)
-y += 0.97
+     size=24, align=PP_ALIGN.CENTER, h=0.8, anchor=MSO_ANCHOR.MIDDLE)
+y += 0.92
 y = figure(f"{FIG}/alg_reserve.png", x, y, IW,
-           "One robot, 20 s apart: the 97th percentile over 32 sampled sources first stays under the budget, then crosses it near the source and the robot withdraws.")
-y = text(x, y, IW, ["Plan for a bad case, not the average: planning with the posterior mean still loses robots in 14.7% of missions."], size=18)
-rect(x, y, IW, 3.5, INK)
-text(x + 0.2, y + 0.1, IW - 0.4, [
-    [("Our fix: calibration-aware reserve", {"bold": True, "color": WHITE, "size": 21})],
-    [("Each robot's dosimeter shows the dose it really received. Adaptive conformal inference (Gibbs & Candès 2021) turns that into an online margin:",
-      {"color": WHITE})],
-    [("θ ← θ + η(#misses − 3%·#checks),   prediction × e", {"bold": True, "color": WHITE}), ("θ", {"bold": True, "color": WHITE, "size": 13})],
-    [("More surprises → bigger margin. No offline data, no assumption that the dose model is right.", {"color": WHITE})],
-], size=18, space=5, h=3.3)
+           "32 sampled sources: the 97th percentile crosses the budget near the source and the robot withdraws.")
 
 # ---- column 3: findings ----
 x, y = X[2] + PAD, TOP + 0.2
