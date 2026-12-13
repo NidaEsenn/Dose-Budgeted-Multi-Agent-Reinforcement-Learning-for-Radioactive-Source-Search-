@@ -659,3 +659,20 @@ wrong declarations are far off (median 2.25 m), i.e. confident and wrong, not ne
    the loose metric suggested (3.4), because ACI withdraws more robots → more missions end undeclared.
 4. Undeclared missions are a new target: a team that has withdrawn everyone could still declare its best estimate
    with a confidence level instead of silently ending.
+
+## D31 — Reward loophole: success bonus without a declaration (P2)
+
+**Finding.** The strict metric (D30) showed that the P1 learned policies rarely
+declare (MAPPO 63 %, MAPPO-Lagrangian 46 % of missions). The success bonus was
+paid when the final estimate was within 1 m at mission end, whether or not the
+team declared, while a wrong declaration cost −1. The learned policy that
+withdraws every robot once the estimate is good, and never declares, collects
+the bonus without risking the penalty.
+
+**Fix.** `EnvConfig.success_requires_declaration` (`conf/env/declared.yaml`):
+the bonus is paid only on a correct declaration. Episode info reports
+`declared` and `declared_success`; metrics report `declared_success_rate`.
+
+**Retraining (P2).** `slurm/jobs/P2.txt`: MAPPO, MAPPO + reserve and
+MAPPO-Lagrangian B × 3 seeds with `env=declared`. Two MAPPO-Lagrangian seeds
+and one MAPPO + reserve seed also run locally as a backup. Results pending.
