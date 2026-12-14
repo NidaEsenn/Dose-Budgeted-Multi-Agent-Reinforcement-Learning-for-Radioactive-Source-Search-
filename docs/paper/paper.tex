@@ -865,12 +865,12 @@ Greedy, withdraw on the posterior \emph{mean} (300 missions) & 84\% &
 {[}82.2, 86.7{]} & \textbf{4.2\%} {[}3.1, 5.6{]} & 12.3\% \\
 MAPPO, no constraint & 80.7\% (77.9--84.8) & 19.0\% & 8.0\% \\
 MAPPO-Lagrangian & 79.6\% (78.0--81.9) & 4.3\% (3.2--4.9) & 6.7\% \\
-MAPPO + reserve layer & see Table 7 (retrained) & & \\
+MAPPO + reserve layer & see Tables 7--8 (retrained) & & \\
 \end{longtable}
 
 \begin{figure}
 \centering
-\includegraphics[width=0.9\textwidth,height=\textheight]{../figures/p1_results.png}
+\includegraphics[width=0.9\textwidth,height=\textheight]{../figures/p1_results_v2.png}
 \caption{\textbf{Figure 3.} Pilot results on the same 1,000 test
 missions: success and violation rates with 95\% intervals; dots are
 individual training seeds; the dashed line is the 5\% target.}
@@ -1379,27 +1379,31 @@ robots' own dosimeters halves the miscalibration and, unlike a fixed
 margin, holds the violation rate near 2\% when the dose model is wrong
 by a factor of two (RQ2). The headroom test shows that, in this setting,
 a perfect dose prediction would remove violations without changing
-success, so the value of calibration is safety at constant success,
-while the success ceiling (\textasciitilde85\%) is set by the
-estimator's overconfidence about the source position.
+success, so the value of calibration is safety at constant success. For
+the rule, the success ceiling (\textasciitilde85\% loose, 76\% strict
+even with the oracle layer) is set by the estimator's overconfidence
+about the source position; the learned team gets past it (86.4\%
+strict), so part of that ceiling was the rule's search, not the
+estimator alone. Learning improves the search, but on its own it is not
+safe: with the uncalibrated layer the learned team violates in 10\% of
+missions. With the calibration-aware layer in the loop, MAPPO finds the
+source more often than the rule and loses robots less often (86.4\%
+vs.~68.8\% strict success, 1.3\% vs.~4.2\% violations), and stays below
+5\% violations when the dose model is wrong by 1.5--2× (RQ3, Section
+7.7).
 
-\textbf{What we cannot claim yet.} (i) That learning beats a simple
-rule: after the reward fix, MAPPO-Lagrangian beats the rule on strict
-success (72.6\% vs.~68.8\%) at a slightly higher violation rate (5.7\%
-vs.~4.2\%), but this is one training seed. At equal safety layer, MAPPO
-+ reserve beats the rule on strict success by 17 points (85.6\%
-vs.~68.8\%) but violates twice as often (10.0\% vs.~4.2\%). With the
-calibration-aware layer, the same policy is both better and safer than
-the rule (83.1\% vs.~68.8\% strict success, 1.7\% vs.~4.2\% violations),
-and after fine-tuning with that layer in the loop 86.4\% vs.~68.8\% at
-1.3\% violations (Section 7.7). This answers RQ3 positively, but it
-rests on one training seed. (ii) That violations are reliably below 5\%
-with high confidence: separating 4\% from 5\% needs about 3,000 missions
-per method, and the reference rule's interval {[}3.1, 5.6{]} still
-includes 5\%. (iii) A formal guarantee for ACI in our setting: its
-guarantee is on long-run exceedance frequency of a single sequence,
-while a mission is short (θ is reset each mission) and the score is only
-observed for robots that moved.
+\textbf{What we cannot claim yet.} (i) That the learned results hold
+across training seeds: every learned result after the reward fix (Tables
+7--8) comes from one training seed, and the best team was warm-started
+from the MAPPO + reserve policy rather than trained from scratch with
+the calibration-aware layer; the from-scratch and three-seed runs are
+under way. (ii) That violations are reliably below 5\% with high
+confidence: separating 4\% from 5\% needs about 3,000 missions per
+method, and the reference rule's interval {[}3.1, 5.6{]} still includes
+5\%. (iii) A formal guarantee for ACI in our setting: its guarantee is
+on long-run exceedance frequency of a single sequence, while a mission
+is short (θ is reset each mission) and the score is only observed for
+robots that moved.
 
 \textbf{Limitations of the setting.} The world is a 2-D grid with
 straight-line attenuation and no build-up from scattered photons, so the
