@@ -171,35 +171,42 @@ x, y = X[1] + PAD, TOP + 0.2
 y = section(x, y, IW, "Process and Methods")
 y = sub(x, y, IW, "One real test mission, step by step")
 y = cfigure(f"{FIG}/storyboard_col.png", y, 1.0, col=x)
+y += 0.3
 y = sub(x, y, IW, "① Estimate: shared particle filter")
 y = text(x, y, IW, [[B("2,000 guesses θ = (x, y, strength). "), N("Each reading re-weights them, "),
-                     B("w ∝ w · p(counts | θ)"), N(", then resample (frames 1→2). Declare when the spread < 0.3 m.")]], size=17)
+                     B("w ∝ w · p(counts | θ)"), N(", then resample (frames 1→2). Declare when the spread < 0.3 m.")]], size=18)
+y += 0.15
+y += 0.3
 y = sub(x, y, IW, "② Decide: MAPPO, train together, act alone")
-y = cfigure(f"{FIG}/alg_policy.png", y, 0.62, col=x)
+y += 0.1
+y = cfigure(f"{FIG}/alg_policy.png", y, 0.98, col=x)
+y += 0.05
 y = text(x, y, IW, [
     [B("PPO "), N("favours actions that beat the critic's estimate (clip 0.2). "),
      B("MAPPO-Lagrangian "), N("adds a learned price λ on overdose. Baseline: greedy information-gain rule.")],
-], size=16)
+], size=18)
+
+# ---- column 3: findings ----
+x, y = X[2] + PAD, TOP + 0.2
 y = sub(x, y, IW, "③ Check: keep enough dose to get home")
 rect(x, y, IW, 0.72, SOFT, RED)
 text(x, y, IW, [[("used + Q", {"bold": True}), ("97%", {"bold": True, "size": 14}), ("{ next step + way out } ≤ 0.1 Gy", {"bold": True})]],
      size=22, align=PP_ALIGN.CENTER, h=0.72, anchor=MSO_ANCHOR.MIDDLE)
 y += 0.82
-y = cfigure(f"{FIG}/alg_reserve.png", y, 0.88,
+y = cfigure(f"{FIG}/alg_reserve.png", y, 0.76,
             "97th pct of 32 samples crosses the budget → withdraw.", col=x)
+y += 0.15
 
-# ---- column 3: findings ----
-x, y = X[2] + PAD, TOP + 0.2
 y = section(x, y, IW, "Findings and Products")
 y = sub(x, y, IW, "1. The check works (same 1,000 test missions)")
-y = figure(f"{FIG}/p1_results_v2.png", x, y, IW, "Pilot runs (P1). Success and safety failures, 95% intervals; dots = training seeds; dashed line = 5% target.")
+y = cfigure(f"{FIG}/p1_results_v2.png", y, 0.68, col=x, caption="Pilot runs (P1). Success and safety failures, 95% intervals; dots = training seeds; dashed line = 5% target.")
 y = text(x, y, IW, [
     [N("• Greedy team without the check loses a robot in "), R("30.4%"), N(" of missions; with it "), R("4.2%"), N(" (CI 3.1–5.6) at 84.6% success.")],
     [N("• MAPPO-Lagrangian also meets the target (4.3%) with 5 points less success.")],
     [N("• A layer that "), B("knows"), N(" the true dose: 0% failures at the same success (85.2%).")],
 ], size=18, space=4)
 y = sub(x, y, IW, "2. But the check is overconfident")
-y = figure(f"{FIG}/calibration_dose.png", x, y, IW, "18,633 decisions. Right: rank of the true dose among 32 predictions; U-shape = too narrow.")
+y = cfigure(f"{FIG}/calibration_dose.png", y, 0.80, col=x, caption="18,633 decisions. Right: rank of the true dose among 32 predictions; U-shape = too narrow.")
 text(x, y, IW, [[N("True dose exceeds the 97th percentile in "), R("18%"), N(" of decisions, not 3%. "),
                  B("Safety comes from slack in the budget, not from the prediction.")]], size=18)
 
