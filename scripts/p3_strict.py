@@ -10,7 +10,7 @@ import numpy as np
 from radsearch.eval.metrics import wilson_interval
 
 out = {}
-for algo in ("mappo", "mappo_lag_b", "mappo_reserve"):
+for algo in ("mappo", "mappo_lag_b", "mappo_reserve", "mappo_aci"):
     eps = []
     files = sorted(glob.glob(f"runs/P3/{algo}/declared_v2/seed*/eval_test.json"))
     for f in files:
