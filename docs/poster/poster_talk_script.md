@@ -6,11 +6,11 @@ About 550 words, about 4–5 minutes at a calm pace. Each part says where to poi
 
 ---
 
-## 1. Opening (about 30 s) — title and dark banner
+## 1. Opening (about 30 s) — title and the dark strip under it
 
 Hi, I'm Nida. We send robots into contaminated buildings so people don't have to go in. But robot electronics only survive a limited dose, and a robot that fails inside is lost. So our goal is: **find the radioactive source, and make sure every robot can still drive back out.**
 
-The main result is on this banner: a dose reserve cuts robot losses from **30% to about 4%**, at almost no loss in success.
+**Our main result is written here at the top:** a dose reserve cuts robot losses from **30% to about 4%**, at almost no loss in success.
 
 ## 2. The problem (about 40 s) — column 1, "The mission" and red box
 
