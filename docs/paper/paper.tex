@@ -1306,15 +1306,20 @@ Step-miss
 1.0 & \textbf{ACI} & \textbf{83.1\%} {[}80.7, 85.3{]} & \textbf{1.7\%}
 {[}1.1, 2.7{]} & 6.5\% \\
 1.0 & \textbf{ACI, trained in the loop} (fine-tuned 0.5M steps) &
-\textbf{86.4\%} {[}84.1, 88.4{]} & \textbf{1.3\%} {[}0.8, 2.2{]} & -- \\
+\textbf{86.4\%} {[}84.1, 88.4{]} & \textbf{1.3\%} {[}0.8, 2.2{]} &
+5.8\% \\
 1.5 & reserve (as trained) & 77.8\% {[}74.0, 81.2{]} & 33.6\% {[}29.6,
 37.9{]} & 57.3\% \\
 1.5 & \textbf{ACI} & \textbf{74.8\%} {[}70.8, 78.4{]} & \textbf{2.8\%}
 {[}1.7, 4.6{]} & 10.0\% \\
+1.5 & \textbf{ACI, trained in the loop} & \textbf{80.6\%} {[}76.9,
+83.8{]} & \textbf{2.6\%} {[}1.5, 4.4{]} & 9.7\% \\
 2.0 & reserve (as trained) & 72.6\% {[}68.5, 76.3{]} & 52.0\% {[}47.6,
 56.3{]} & 73.2\% \\
 2.0 & \textbf{ACI} & \textbf{66.0\%} {[}61.7, 70.0{]} & \textbf{4.8\%}
 {[}3.2, 7.0{]} & 12.0\% \\
+2.0 & \textbf{ACI, trained in the loop} & \textbf{74.8\%} {[}70.8,
+78.4{]} & \textbf{4.0\%} {[}2.6, 6.1{]} & 12.0\% \\
 1.0 & \emph{reference rule + reserve, for comparison} & \emph{68.8\%} &
 \emph{4.2\%} & \emph{18.7\%} \\
 \end{longtable}
@@ -1348,7 +1353,12 @@ success and more: 86.4\% {[}84.1, 88.4{]} strict success at 1.3\%
 {[}0.8, 2.2{]} violations, with 97.0\% of missions declared, 10.6\%
 wrong declarations and a withdrawal in only 6.8\% of missions (18.3\%
 with the layer swapped in at test time). The team has learned to stay
-out of states where the calibrated layer would force a withdrawal. This
+out of states where the calibrated layer would force a withdrawal. The
+gain carries over to dose-model error: at 1.5× and 2× the fine-tuned
+team reaches 80.6\% and 74.8\% strict success (6--9 points more than
+with the layer swapped in at test time) at 2.6\% and 4.0\% violations,
+so even with the true dose twice the model it finds the source more
+often than the reference rule does with a correct model (68.8\%). This
 is the best result in this study: 17.6 points more strict success than
 the reference rule with a third of its violation rate. These are
 single-seed results; a from-scratch run with the ACI layer and

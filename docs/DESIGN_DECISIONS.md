@@ -731,6 +731,8 @@ violations). Under dose-model error the uncalibrated mask fails faster for the l
 **Result 2: ACI in the loop, fine-tuned** (`runs/P3ft/mappo_aci/declared_v2/seed0`, warm start from P3
 MAPPO + reserve, 0.5M steps): strict 86.4% [84.1, 88.4], violations 1.3% [0.8, 2.2], declared 97.0%, wrong 10.6%,
 withdrawal in 6.8% of missions (18.3% with ACI swapped in at test time). Best team in the study.
+Under dose-model error (`docs/results/learned_aci_ft_eval.json`, 500 missions): b = 1.5: strict 80.6%, violations 2.6% [1.5, 4.4];
+b = 2.0: strict 74.8%, violations 4.0% [2.6, 6.1].
 
 **Pending.** MAPPO trained with the ACI mask in the loop: fine-tune from P3 MAPPO + reserve (0.5M steps,
 `runs/P3ft/mappo_aci`) and from scratch (2M, `runs/P3/mappo_aci`); three seeds on the cluster (`slurm/jobs/P4.txt`).

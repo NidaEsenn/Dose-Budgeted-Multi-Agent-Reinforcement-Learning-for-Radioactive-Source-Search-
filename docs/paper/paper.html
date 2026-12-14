@@ -1356,7 +1356,7 @@ the step-dose prediction (target 3%).</p>
 steps)</td>
 <td><strong>86.4%</strong> [84.1, 88.4]</td>
 <td><strong>1.3%</strong> [0.8, 2.2]</td>
-<td>–</td>
+<td>5.8%</td>
 </tr>
 <tr class="even">
 <td>1.5</td>
@@ -1373,17 +1373,31 @@ steps)</td>
 <td>10.0%</td>
 </tr>
 <tr class="even">
+<td>1.5</td>
+<td><strong>ACI, trained in the loop</strong></td>
+<td><strong>80.6%</strong> [76.9, 83.8]</td>
+<td><strong>2.6%</strong> [1.5, 4.4]</td>
+<td>9.7%</td>
+</tr>
+<tr class="odd">
 <td>2.0</td>
 <td>reserve (as trained)</td>
 <td>72.6% [68.5, 76.3]</td>
 <td>52.0% [47.6, 56.3]</td>
 <td>73.2%</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>2.0</td>
 <td><strong>ACI</strong></td>
 <td><strong>66.0%</strong> [61.7, 70.0]</td>
 <td><strong>4.8%</strong> [3.2, 7.0]</td>
+<td>12.0%</td>
+</tr>
+<tr class="odd">
+<td>2.0</td>
+<td><strong>ACI, trained in the loop</strong></td>
+<td><strong>74.8%</strong> [70.8, 78.4]</td>
+<td><strong>4.0%</strong> [2.6, 6.1]</td>
 <td>12.0%</td>
 </tr>
 <tr class="even">
@@ -1423,11 +1437,16 @@ the P3 MAPPO + reserve checkpoint) recovers the lost success and more:
 97.0% of missions declared, 10.6% wrong declarations and a withdrawal in
 only 6.8% of missions (18.3% with the layer swapped in at test time).
 The team has learned to stay out of states where the calibrated layer
-would force a withdrawal. This is the best result in this study: 17.6
-points more strict success than the reference rule with a third of its
-violation rate. These are single-seed results; a from-scratch run with
-the ACI layer and three-seed runs on the cluster
-(<code>slurm/jobs/P4.txt</code>) are under way.</p>
+would force a withdrawal. The gain carries over to dose-model error: at
+1.5× and 2× the fine-tuned team reaches 80.6% and 74.8% strict success
+(6–9 points more than with the layer swapped in at test time) at 2.6%
+and 4.0% violations, so even with the true dose twice the model it finds
+the source more often than the reference rule does with a correct model
+(68.8%). This is the best result in this study: 17.6 points more strict
+success than the reference rule with a third of its violation rate.
+These are single-seed results; a from-scratch run with the ACI layer and
+three-seed runs on the cluster (<code>slurm/jobs/P4.txt</code>) are
+under way.</p>
 <h1 id="discussion-and-limitations">8 Discussion and Limitations</h1>
 <p><strong>What we can claim.</strong> A quantile-based exit-reserve
 layer turns an unsafe search team (30% violations) into one that meets a
