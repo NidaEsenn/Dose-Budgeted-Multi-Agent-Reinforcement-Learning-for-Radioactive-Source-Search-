@@ -97,13 +97,14 @@ card(R, X, 1.40 * IN, W, 1.45 * IN, "Two reward loopholes, fixed",
 card(R, X, 3.00 * IN, W, 1.45 * IN, "Old check fails for a bold team",
      "MAPPO + reserve finds the source 86% of the time but loses a robot in 10% of missions (rule: 4.2%).")
 card(R, X, 4.60 * IN, W, 1.60 * IN, "MAPPO + ACI: better and safer",
-     "86.4% strict success at 1.3% losses, vs 68.8% at 4.2% for the rule. One training seed so far.", dark=True)
+     "86.4% success at 1.3% losses (fine-tuned); 82.4% at 2.0% trained from scratch. Rule: 68.8% at 4.2%. One seed each.", dark=True)
 notes(R, "(~1 min 15 s)\n"
       "These are the final results, same 1,000 test missions. I now count a success only if the team actually names the source within one meter.\n"
       "First, learning had two reward loopholes: robots got the bonus without declaring, and then learned to quit at step one. I closed both and retrained.\n"
       "Left: learning finds the source much more often than the rule, up to 88%. Right: but without a good safety check it loses robots: 32% with no layer, and still 10% with my original reserve check.\n"
       "With the calibrated check, ACI, the learned team gets 86% success and loses a robot in only 1.3% of missions. "
-      "That's better than the rule on both axes. It's one training seed so far; more runs are queued.")
+      "Trained from scratch with the same check, it gets 82% at 2%, so it is not a lucky warm start. "
+      "That's better than the rule on both axes. It's one training seed each so far; more runs are queued.")
 
 # ------------------------------------------------------------------ NEW 8: why it works
 K = new_slide("Why it works: the dosimeter fixes the check")

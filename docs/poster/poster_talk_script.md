@@ -48,7 +48,7 @@ When the true dose is **twice** what the model says, the old check fails in **35
 
 We count success only if the team declares within one metre. The rule gets 68.8%.
 
-Learning searches better, but with the old check it loses robots in 10% of missions. With our dosimeter-based layer, the learned team reaches **86.4% success at 1.3% losses** — better than the rule on both.
+Learning searches better, but with the old check it loses robots in 10% of missions. With our dosimeter-based layer, the learned team reaches **86.4% success at 1.3% losses** — better than the rule on both. Even trained from scratch with this layer, it gets 82% at 2%.
 
 ## 8. Conclusion (about 20 s) — "Conclusion and Next Steps"
 
@@ -61,5 +61,6 @@ So: **learning makes the search better; calibration makes it safe.** Next we wan
 - **Why not just use a bigger fixed margin?** It can't know how wrong the model is: at 2× error a 1.25× margin still fails in 26% of missions, and a 2× margin costs about 8 points of success when the model is right.
 - **Is this a guarantee?** No, it's an empirical result; the method's guarantee is for long sequences, and our missions are short.
 - **Why one seed for the learned teams?** Training takes hours on CPU; more seeds are queued on the university cluster.
+- **Is 86.4% just a lucky warm start?** No: that team was fine-tuned from an earlier policy, but a team trained from scratch with the same layer gets 82.4% success at 2.0% losses — also better than the rule on both.
 - **What do the robots observe?** Their position, counts, remaining budget, the team's estimate and teammates. Only the critic sees the true source, and only in training.
 - **Did the learning agents cheat?** They found two reward loopholes (credit without declaring, quitting at step one); we closed both before these results.

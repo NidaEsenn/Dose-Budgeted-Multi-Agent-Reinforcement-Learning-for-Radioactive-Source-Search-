@@ -23,8 +23,9 @@ M = [("Rule\n+ reserve", .688, .042, 1000, "rule"),
      ("MAPPO\nno layer", .884, .322, 1000, "rl"),
      ("MAPPO-\nLagrangian", .726, .057, 1000, "rl"),
      ("MAPPO\n+ reserve", .856, .100, 1000, "rl"),
-     ("MAPPO\n+ ACI", .864, .013, 1000, "best")]
-fig, axs = plt.subplots(1, 2, figsize=(12, 6.6))
+     ("MAPPO\n+ ACI\n(fine-tuned)", .864, .013, 1000, "best"),
+     ("MAPPO\n+ ACI\n(scratch)", .824, .020, 1000, "best")]
+fig, axs = plt.subplots(1, 2, figsize=(13, 6.6))
 x = np.arange(len(M))
 for ax, k, title, col in ((axs[0], 1, "Strict success (%)  ↑", BLUE), (axs[1], 2, "Robots lost (% of missions)  ↓", ORANGE)):
     vals = np.array([m[k] for m in M]) * 100
@@ -37,17 +38,17 @@ for ax, k, title, col in ((axs[0], 1, "Strict success (%)  ↑", BLUE), (axs[1],
         ax.errorbar(i, vals[i], yerr=[[vals[i] - ci[i, 0]], [ci[i, 1] - vals[i]]], color=INK, lw=1.2, capsize=3)
         ax.text(i, ci[i, 1] + (1.2 if k == 1 else 0.8), f"{vals[i]:.1f}", ha="center", va="bottom",
                 fontsize=13, fontweight="bold" if M[i][4] == "best" else "normal", color=INK)
-    ax.set_xticks(x, [m[0] for m in M], fontsize=11.5)
+    ax.set_xticks(x, [m[0] for m in M], fontsize=10.5)
     ax.set_title(title, loc="left", fontsize=15, color=INK, fontweight="bold")
     ax.tick_params(colors=INK)
     if k == 2:
         ax.axhline(5, color=RED, ls="--", lw=1.4)
-        ax.text(len(M) - 0.5, 5.6, "5% target", color=RED, ha="right", fontsize=11)
+        ax.text(1.5, 5.6, "5% target", color=RED, ha="center", fontsize=11)
         ax.set_ylim(0, 40)
     else:
         ax.set_ylim(0, 100)
 fig.text(0.01, 0.005, "Same 1,000 test missions · strict = team declared and within 1 m · bars = 95% Wilson CI · "
-         "learned: one training seed; MAPPO + ACI fine-tuned with the ACI layer in the loop", fontsize=10.5, color="#4A5568")
+         "learned: one training seed each; MAPPO + ACI = trained with the ACI layer in the loop", fontsize=10.5, color="#4A5568")
 fig.tight_layout(rect=(0, 0.04, 1, 1))
 fig.savefig("docs/figures/final_results.png", dpi=200)
 
