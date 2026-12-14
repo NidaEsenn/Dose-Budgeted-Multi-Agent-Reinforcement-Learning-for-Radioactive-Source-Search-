@@ -15,8 +15,9 @@ from radsearch.env import EnvConfig
 from radsearch.evaluate import evaluate_policy
 from radsearch.eval.metrics import wilson_interval
 
-RUN = sys.argv[1] if len(sys.argv) > 1 else "runs/P3/mappo_reserve/declared_v2/seed0"
-OUT = sys.argv[2] if len(sys.argv) > 2 else "docs/results/learned_aci_eval.json"
+ARGS = [x for x in sys.argv[1:] if not x.startswith("--")]
+RUN = ARGS[0] if len(ARGS) > 0 else "runs/P3/mappo_reserve/declared_v2/seed0"
+OUT = ARGS[1] if len(ARGS) > 1 else "docs/results/learned_aci_eval.json"
 env_d = json.load(open(os.path.join(RUN, "config.json")))["env"]
 names = {f.name for f in fields(EnvConfig)}
 base = {k: v for k, v in env_d.items() if k in names}
@@ -29,8 +30,9 @@ def strict(eps, r=1.0):
 
 
 out = json.load(open(OUT)) if os.path.exists(OUT) else {}
+LAYERS = (("reserve", 0.0), ("aci", 0.1)) if "--aci-only" not in sys.argv else (("aci", 0.1),)
 for bias, n in ((1.0, 1000), (1.5, 500), (2.0, 500)):
-    for layer, eta in (("reserve", 0.0), ("aci", 0.1)):
+    for layer, eta in LAYERS:
         key = f"{layer}@{bias}"
         if key in out:
             continue

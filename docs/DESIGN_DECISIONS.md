@@ -728,5 +728,9 @@ With ACI the learned team beats the reference rule on both axes (83.1% vs. 68.8%
 violations). Under dose-model error the uncalibrated mask fails faster for the learned team than for the rule
 (34% / 52% vs. 19% / 35%).
 
+**Result 2: ACI in the loop, fine-tuned** (`runs/P3ft/mappo_aci/declared_v2/seed0`, warm start from P3
+MAPPO + reserve, 0.5M steps): strict 86.4% [84.1, 88.4], violations 1.3% [0.8, 2.2], declared 97.0%, wrong 10.6%,
+withdrawal in 6.8% of missions (18.3% with ACI swapped in at test time). Best team in the study.
+
 **Pending.** MAPPO trained with the ACI mask in the loop: fine-tune from P3 MAPPO + reserve (0.5M steps,
 `runs/P3ft/mappo_aci`) and from scratch (2M, `runs/P3/mappo_aci`); three seeds on the cluster (`slurm/jobs/P4.txt`).

@@ -217,7 +217,8 @@ y = text(x, y, IW, [
      R("32%"), N(" failures; "), B("MAPPO + reserve"), N(" 85.6% at "), R("10%"),
      N(" failures: the uncalibrated check does not hold for a bolder learned team.")],
     [N("• "), B("MAPPO + dosimeter-driven layer: "), R("83.1%"), N(" strict success at "), R("1.7%"),
-     N(" failures, better than the rule on both; 2.8–4.8% at 1.5–2× dose error (reserve: 34–52%). One seed.")],
+     N(" failures (2.8–4.8% at 1.5–2× dose error; reserve: 34–52%); fine-tuned with it in the loop: "),
+     R("86.4%"), N(" at "), R("1.3%"), N(". Better than the rule on both. One seed.")],
 ], size=18, space=4)
 y += 0.1
 y = section(x, y, IW, "Conclusion and Next Steps")
