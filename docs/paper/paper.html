@@ -117,8 +117,9 @@ the calibration-aware one gives 83.1% strict success (rule: 68.8%) at
 1.7% violations (rule: 4.2%), and 2.8–4.8% violations when the true dose
 is 1.5–2× the modelled dose, where the uncalibrated layer fails in
 34–52% of missions; fine-tuning with the calibration-aware layer in the
-loop raises strict success to 86.4% at 1.3% violations (one training
-seed).</p>
+loop raises strict success to 86.4% at 1.3% violations, and a policy
+trained from scratch with that layer reaches 82.4% at 2.0% (one training
+seed each).</p>
 </div>
 </header>
 <h1 id="introduction">1 Introduction</h1>
@@ -1308,8 +1309,9 @@ missions, under the nominal dose model and when the true dose is 1.5× or
 2× the modelled dose (unknown to the team).</p>
 <p><strong>Table 8.</strong> MAPPO + reserve policy (P3, one training
 seed) with its training layer vs. the calibration-aware layer at test
-time, and the same policy fine-tuned for 0.5M further steps with the
-calibration-aware layer in the loop. 1,000 test missions at
+time, the same policy fine-tuned for 0.5M further steps with the
+calibration-aware layer in the loop, and a policy trained from scratch
+(2M steps) with that layer. 1,000 test missions at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">b = 1</annotation></semantics></math>,
 500 at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">b = 1.5</annotation></semantics></math>
@@ -1359,25 +1361,39 @@ steps)</td>
 <td>5.8%</td>
 </tr>
 <tr class="even">
+<td>1.0</td>
+<td>ACI, trained from scratch (2M steps)</td>
+<td>82.4% [79.9, 84.6]</td>
+<td>2.0% [1.3, 3.1]</td>
+<td>6.1%</td>
+</tr>
+<tr class="odd">
 <td>1.5</td>
 <td>reserve (as trained)</td>
 <td>77.8% [74.0, 81.2]</td>
 <td>33.6% [29.6, 37.9]</td>
 <td>57.3%</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>1.5</td>
 <td><strong>ACI</strong></td>
 <td><strong>74.8%</strong> [70.8, 78.4]</td>
 <td><strong>2.8%</strong> [1.7, 4.6]</td>
 <td>10.0%</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>1.5</td>
 <td><strong>ACI, trained in the loop</strong></td>
 <td><strong>80.6%</strong> [76.9, 83.8]</td>
 <td><strong>2.6%</strong> [1.5, 4.4]</td>
 <td>9.7%</td>
+</tr>
+<tr class="even">
+<td>1.5</td>
+<td>ACI, trained from scratch</td>
+<td>75.0% [71.0, 78.6]</td>
+<td>3.2% [2.0, 5.1]</td>
+<td>10.3%</td>
 </tr>
 <tr class="odd">
 <td>2.0</td>
@@ -1401,6 +1417,13 @@ steps)</td>
 <td>12.0%</td>
 </tr>
 <tr class="even">
+<td>2.0</td>
+<td>ACI, trained from scratch</td>
+<td>67.4% [63.2, 71.4]</td>
+<td>4.2% [2.8, 6.3]</td>
+<td>12.1%</td>
+</tr>
+<tr class="odd">
 <td>1.0</td>
 <td><em>reference rule + reserve, for comparison</em></td>
 <td><em>68.8%</em></td>
@@ -1443,10 +1466,21 @@ would force a withdrawal. The gain carries over to dose-model error: at
 and 4.0% violations, so even with the true dose twice the model it finds
 the source more often than the reference rule does with a correct model
 (68.8%). This is the best result in this study: 17.6 points more strict
-success than the reference rule with a third of its violation rate.
-These are single-seed results; a from-scratch run with the ACI layer and
-three-seed runs on the cluster (<code>slurm/jobs/P4.txt</code>) are
-under way.</p>
+success than the reference rule with a third of its violation rate. To
+check that this is not an artefact of the warm start, we also trained
+MAPPO with the ACI layer from scratch for the full 2M steps. It reaches
+82.4% [79.9, 84.6] strict success at 2.0% [1.3, 3.1] violations (94.1%
+declared, 11.7% wrong declarations, a withdrawal in 9.4% of missions),
+and 75.0% / 67.4% strict success at 3.2% / 4.2% violations under 1.5× /
+2× dose-model error. So the main conclusion holds without the warm
+start: trained with the calibration-aware layer, the learned team beats
+the reference rule on both success (+13.6 points) and safety (2.0%
+vs. 4.2%). Its numbers are close to the test-time swap and about 4
+points of success below the fine-tuned team; with one seed per variant
+we cannot say whether this gap reflects the extra 0.5M steps of the
+warm-started run or seed-to-seed variation. These are single-seed
+results; three-seed runs on the cluster (<code>slurm/jobs/P4.txt</code>)
+are queued.</p>
 <h1 id="discussion-and-limitations">8 Discussion and Limitations</h1>
 <p><strong>What we can claim.</strong> A quantile-based exit-reserve
 layer turns an unsafe search team (30% violations) into one that meets a
@@ -1467,20 +1501,22 @@ improves the search, but on its own it is not safe: with the
 uncalibrated layer the learned team violates in 10% of missions. With
 the calibration-aware layer in the loop, MAPPO finds the source more
 often than the rule and loses robots less often (86.4% vs. 68.8% strict
-success, 1.3% vs. 4.2% violations), and stays below 5% violations when
-the dose model is wrong by 1.5–2× (RQ3, Section 7.7).</p>
+success, 1.3% vs. 4.2% violations; 82.4% and 2.0% when trained from
+scratch), and its violation point estimates stay below 5% when the dose
+model is wrong by 1.5–2× (RQ3, Section 7.7).</p>
 <p><strong>What we cannot claim yet.</strong> (i) That the learned
 results hold across training seeds: every learned result after the
 reward fix (Tables 7–8) comes from one training seed, and the best team
-was warm-started from the MAPPO + reserve policy rather than trained
-from scratch with the calibration-aware layer; the from-scratch and
-three-seed runs are under way. (ii) That violations are reliably below
-5% with high confidence: separating 4% from 5% needs about 3,000
-missions per method, and the reference rule’s interval [3.1, 5.6] still
-includes 5%. (iii) A formal guarantee for ACI in our setting: its
-guarantee is on long-run exceedance frequency of a single sequence,
-while a mission is short (θ is reset each mission) and the score is only
-observed for robots that moved.</p>
+was warm-started from the MAPPO + reserve policy; a from-scratch run
+with the calibration-aware layer confirms the conclusion (82.4% strict
+success, 2.0% violations) but is also a single seed, and the three-seed
+runs are still queued. (ii) That violations are reliably below 5% with
+high confidence: separating 4% from 5% needs about 3,000 missions per
+method, and the reference rule’s interval [3.1, 5.6] still includes 5%.
+(iii) A formal guarantee for ACI in our setting: its guarantee is on
+long-run exceedance frequency of a single sequence, while a mission is
+short (θ is reset each mission) and the score is only observed for
+robots that moved.</p>
 <p><strong>Limitations of the setting.</strong> The world is a 2-D grid
 with straight-line attenuation and no build-up from scattered photons,
 so the real dose behind shielding would be higher than the model
@@ -1516,13 +1552,13 @@ third of missions, and MAPPO with the reserve layer kept most of that
 success (85.6%) at 10% violations. Swapping in the calibration-aware
 layer at test time kept 83.1% strict success and cut violations to 1.7%,
 and to 2.8–4.8% under 1.5–2× dose-model error; fine-tuning with that
-layer in the loop reached 86.4% strict success at 1.3% violations. In
-our setting, learning makes the search better, and calibration is what
-makes it safe.</p>
+layer in the loop reached 86.4% strict success at 1.3% violations, and
+training with it from scratch 82.4% at 2.0%. In our setting, learning
+makes the search better, and calibration is what makes it safe.</p>
 <p><strong>Next steps.</strong> (1) Confirm the MAPPO +
-calibration-aware result with a from-scratch run and three seeds (runs
-started), complete the corrected-reward learning study with three seeds
-per method, and a full study with 10 seeds and 3,000+ test missions per
+calibration-aware result with three seeds (queued on the cluster),
+complete the corrected-reward learning study with three seeds per
+method, and a full study with 10 seeds and 3,000+ test missions per
 method. (2) Correct the source of overconfidence in the estimator itself
 (likelihood tempering by the effective number of independent readings),
 and combine it with ACI. (3) Improve the declaration decision, which now

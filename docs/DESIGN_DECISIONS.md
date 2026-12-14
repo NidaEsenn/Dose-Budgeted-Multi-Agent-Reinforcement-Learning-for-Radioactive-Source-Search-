@@ -734,5 +734,11 @@ withdrawal in 6.8% of missions (18.3% with ACI swapped in at test time). Best te
 Under dose-model error (`docs/results/learned_aci_ft_eval.json`, 500 missions): b = 1.5: strict 80.6%, violations 2.6% [1.5, 4.4];
 b = 2.0: strict 74.8%, violations 4.0% [2.6, 6.1].
 
-**Pending.** MAPPO trained with the ACI mask in the loop: fine-tune from P3 MAPPO + reserve (0.5M steps,
-`runs/P3ft/mappo_aci`) and from scratch (2M, `runs/P3/mappo_aci`); three seeds on the cluster (`slurm/jobs/P4.txt`).
+**Result 3: ACI in the loop, from scratch** (`runs/P3/mappo_aci/declared_v2/seed0`, 2M steps, no warm start):
+strict 82.4% [79.9, 84.6], violations 2.0% [1.3, 3.1], declared 94.1%, wrong 11.7%, withdrawal in 9.4% of missions,
+step-miss 6.1%. Under dose-model error (`docs/results/learned_aci_scratch_eval.json`, 500 missions): b = 1.5: strict 75.0%,
+violations 3.2% [2.0, 5.1]; b = 2.0: strict 67.4%, violations 4.2% [2.8, 6.3]. The conclusion does not depend on the warm
+start: trained with the calibration-aware layer, MAPPO beats the rule on success (+13.6 points) and safety (2.0% vs 4.2%).
+The ~4-point gap to the fine-tuned team (extra 0.5M steps vs. seed variation) cannot be resolved with one seed each.
+
+**Pending.** Three seeds of `mappo_aci` on the cluster (`slurm/jobs/P4.txt`, job 12633349) and of the P3 methods (job 12632345).

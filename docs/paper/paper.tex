@@ -152,8 +152,9 @@ calibration-aware one gives 83.1\% strict success (rule: 68.8\%) at
 1.7\% violations (rule: 4.2\%), and 2.8--4.8\% violations when the true
 dose is 1.5--2× the modelled dose, where the uncalibrated layer fails in
 34--52\% of missions; fine-tuning with the calibration-aware layer in
-the loop raises strict success to 86.4\% at 1.3\% violations (one
-training seed).
+the loop raises strict success to 86.4\% at 1.3\% violations, and a
+policy trained from scratch with that layer reaches 82.4\% at 2.0\% (one
+training seed each).
 \end{abstract}
 
 \hypertarget{introduction}{%
@@ -1273,10 +1274,11 @@ when the true dose is 1.5× or 2× the modelled dose (unknown to the
 team).
 
 \textbf{Table 8.} MAPPO + reserve policy (P3, one training seed) with
-its training layer vs.~the calibration-aware layer at test time, and the
+its training layer vs.~the calibration-aware layer at test time, the
 same policy fine-tuned for 0.5M further steps with the calibration-aware
-layer in the loop. 1,000 test missions at \(b = 1\), 500 at \(b = 1.5\)
-and \(2\); 95\% Wilson intervals in brackets. ``Step-miss'' is the
+layer in the loop, and a policy trained from scratch (2M steps) with
+that layer. 1,000 test missions at \(b = 1\), 500 at \(b = 1.5\) and
+\(2\); 95\% Wilson intervals in brackets. ``Step-miss'' is the
 exceedance rate of the step-dose prediction (target 3\%).
 
 \begin{longtable}[]{@{}
@@ -1308,18 +1310,24 @@ Step-miss
 1.0 & \textbf{ACI, trained in the loop} (fine-tuned 0.5M steps) &
 \textbf{86.4\%} {[}84.1, 88.4{]} & \textbf{1.3\%} {[}0.8, 2.2{]} &
 5.8\% \\
+1.0 & ACI, trained from scratch (2M steps) & 82.4\% {[}79.9, 84.6{]} &
+2.0\% {[}1.3, 3.1{]} & 6.1\% \\
 1.5 & reserve (as trained) & 77.8\% {[}74.0, 81.2{]} & 33.6\% {[}29.6,
 37.9{]} & 57.3\% \\
 1.5 & \textbf{ACI} & \textbf{74.8\%} {[}70.8, 78.4{]} & \textbf{2.8\%}
 {[}1.7, 4.6{]} & 10.0\% \\
 1.5 & \textbf{ACI, trained in the loop} & \textbf{80.6\%} {[}76.9,
 83.8{]} & \textbf{2.6\%} {[}1.5, 4.4{]} & 9.7\% \\
+1.5 & ACI, trained from scratch & 75.0\% {[}71.0, 78.6{]} & 3.2\%
+{[}2.0, 5.1{]} & 10.3\% \\
 2.0 & reserve (as trained) & 72.6\% {[}68.5, 76.3{]} & 52.0\% {[}47.6,
 56.3{]} & 73.2\% \\
 2.0 & \textbf{ACI} & \textbf{66.0\%} {[}61.7, 70.0{]} & \textbf{4.8\%}
 {[}3.2, 7.0{]} & 12.0\% \\
 2.0 & \textbf{ACI, trained in the loop} & \textbf{74.8\%} {[}70.8,
 78.4{]} & \textbf{4.0\%} {[}2.6, 6.1{]} & 12.0\% \\
+2.0 & ACI, trained from scratch & 67.4\% {[}63.2, 71.4{]} & 4.2\%
+{[}2.8, 6.3{]} & 12.1\% \\
 1.0 & \emph{reference rule + reserve, for comparison} & \emph{68.8\%} &
 \emph{4.2\%} & \emph{18.7\%} \\
 \end{longtable}
@@ -1360,10 +1368,21 @@ with the layer swapped in at test time) at 2.6\% and 4.0\% violations,
 so even with the true dose twice the model it finds the source more
 often than the reference rule does with a correct model (68.8\%). This
 is the best result in this study: 17.6 points more strict success than
-the reference rule with a third of its violation rate. These are
-single-seed results; a from-scratch run with the ACI layer and
-three-seed runs on the cluster (\texttt{slurm/jobs/P4.txt}) are under
-way.
+the reference rule with a third of its violation rate. To check that
+this is not an artefact of the warm start, we also trained MAPPO with
+the ACI layer from scratch for the full 2M steps. It reaches 82.4\%
+{[}79.9, 84.6{]} strict success at 2.0\% {[}1.3, 3.1{]} violations
+(94.1\% declared, 11.7\% wrong declarations, a withdrawal in 9.4\% of
+missions), and 75.0\% / 67.4\% strict success at 3.2\% / 4.2\%
+violations under 1.5× / 2× dose-model error. So the main conclusion
+holds without the warm start: trained with the calibration-aware layer,
+the learned team beats the reference rule on both success (+13.6 points)
+and safety (2.0\% vs.~4.2\%). Its numbers are close to the test-time
+swap and about 4 points of success below the fine-tuned team; with one
+seed per variant we cannot say whether this gap reflects the extra 0.5M
+steps of the warm-started run or seed-to-seed variation. These are
+single-seed results; three-seed runs on the cluster
+(\texttt{slurm/jobs/P4.txt}) are queued.
 
 \hypertarget{discussion-and-limitations}{%
 \section{8 Discussion and
@@ -1388,16 +1407,17 @@ estimator alone. Learning improves the search, but on its own it is not
 safe: with the uncalibrated layer the learned team violates in 10\% of
 missions. With the calibration-aware layer in the loop, MAPPO finds the
 source more often than the rule and loses robots less often (86.4\%
-vs.~68.8\% strict success, 1.3\% vs.~4.2\% violations), and stays below
-5\% violations when the dose model is wrong by 1.5--2× (RQ3, Section
-7.7).
+vs.~68.8\% strict success, 1.3\% vs.~4.2\% violations; 82.4\% and 2.0\%
+when trained from scratch), and its violation point estimates stay below
+5\% when the dose model is wrong by 1.5--2× (RQ3, Section 7.7).
 
 \textbf{What we cannot claim yet.} (i) That the learned results hold
 across training seeds: every learned result after the reward fix (Tables
 7--8) comes from one training seed, and the best team was warm-started
-from the MAPPO + reserve policy rather than trained from scratch with
-the calibration-aware layer; the from-scratch and three-seed runs are
-under way. (ii) That violations are reliably below 5\% with high
+from the MAPPO + reserve policy; a from-scratch run with the
+calibration-aware layer confirms the conclusion (82.4\% strict success,
+2.0\% violations) but is also a single seed, and the three-seed runs are
+still queued. (ii) That violations are reliably below 5\% with high
 confidence: separating 4\% from 5\% needs about 3,000 missions per
 method, and the reference rule's interval {[}3.1, 5.6{]} still includes
 5\%. (iii) A formal guarantee for ACI in our setting: its guarantee is
@@ -1445,18 +1465,19 @@ success (85.6\%) at 10\% violations. Swapping in the calibration-aware
 layer at test time kept 83.1\% strict success and cut violations to
 1.7\%, and to 2.8--4.8\% under 1.5--2× dose-model error; fine-tuning
 with that layer in the loop reached 86.4\% strict success at 1.3\%
-violations. In our setting, learning makes the search better, and
-calibration is what makes it safe.
+violations, and training with it from scratch 82.4\% at 2.0\%. In our
+setting, learning makes the search better, and calibration is what makes
+it safe.
 
 \textbf{Next steps.} (1) Confirm the MAPPO + calibration-aware result
-with a from-scratch run and three seeds (runs started), complete the
-corrected-reward learning study with three seeds per method, and a full
-study with 10 seeds and 3,000+ test missions per method. (2) Correct the
-source of overconfidence in the estimator itself (likelihood tempering
-by the effective number of independent readings), and combine it with
-ACI. (3) Improve the declaration decision, which now limits success
-(e.g.~a confirmation measurement before declaring). (4) Unequal budgets:
-test whether learned teams allocate risk to robots with more remaining
+with three seeds (queued on the cluster), complete the corrected-reward
+learning study with three seeds per method, and a full study with 10
+seeds and 3,000+ test missions per method. (2) Correct the source of
+overconfidence in the estimator itself (likelihood tempering by the
+effective number of independent readings), and combine it with ACI. (3)
+Improve the declaration decision, which now limits success (e.g.~a
+confirmation measurement before declaring). (4) Unequal budgets: test
+whether learned teams allocate risk to robots with more remaining
 budget. (5) Add build-up and correlated dose-model error, and move from
 the grid world to a physics simulator and real robots.
 
