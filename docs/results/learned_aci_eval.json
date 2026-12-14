@@ -1,0 +1,128 @@
+{
+ "reserve@1.0": {
+  "n": 1000,
+  "bias": 1.0,
+  "layer": "reserve",
+  "eta": 0.0,
+  "strict_1m": 0.856,
+  "strict_ci": [
+   0.8328762978702983,
+   0.8763990500879865
+  ],
+  "violation": 0.1,
+  "violation_ci": [
+   0.08290944359309571,
+   0.1201519631953484
+  ],
+  "declared": 0.95,
+  "wrong_declare": 0.094,
+  "withdraw": 0.197,
+  "step_miss": 0.2003257328990228,
+  "theta_mean": 0.0
+ },
+ "aci@1.0": {
+  "n": 1000,
+  "bias": 1.0,
+  "layer": "aci",
+  "eta": 0.1,
+  "strict_1m": 0.831,
+  "strict_ci": [
+   0.806516311368376,
+   0.8529503745141864
+  ],
+  "violation": 0.017,
+  "violation_ci": [
+   0.010640689856816328,
+   0.027055958840229925
+  ],
+  "declared": 0.934,
+  "wrong_declare": 0.103,
+  "withdraw": 0.183,
+  "step_miss": 0.06483727511623207,
+  "theta_mean": 0.0668159678805876
+ },
+ "reserve@1.5": {
+  "n": 500,
+  "bias": 1.5,
+  "layer": "reserve",
+  "eta": 0.0,
+  "strict_1m": 0.778,
+  "strict_ci": [
+   0.739530218085007,
+   0.8122306486183701
+  ],
+  "violation": 0.336,
+  "violation_ci": [
+   0.29598800782704915,
+   0.37851277584434007
+  ],
+  "declared": 0.872,
+  "wrong_declare": 0.094,
+  "withdraw": 0.308,
+  "step_miss": 0.5733326847302622,
+  "theta_mean": 0.0
+ },
+ "aci@1.5": {
+  "n": 500,
+  "bias": 1.5,
+  "layer": "aci",
+  "eta": 0.1,
+  "strict_1m": 0.748,
+  "strict_ci": [
+   0.7081521755124419,
+   0.7840661516186281
+  ],
+  "violation": 0.028,
+  "violation_ci": [
+   0.01675097472075645,
+   0.04644640267494888
+  ],
+  "declared": 0.862,
+  "wrong_declare": 0.114,
+  "withdraw": 0.312,
+  "step_miss": 0.1001949836036515,
+  "theta_mean": 0.13441540575592859
+ },
+ "reserve@2.0": {
+  "n": 500,
+  "bias": 2.0,
+  "layer": "reserve",
+  "eta": 0.0,
+  "strict_1m": 0.726,
+  "strict_ci": [
+   0.685294423777199,
+   0.7632593743341793
+  ],
+  "violation": 0.52,
+  "violation_ci": [
+   0.47622345295527013,
+   0.5634715734262677
+  ],
+  "declared": 0.816,
+  "wrong_declare": 0.09,
+  "withdraw": 0.426,
+  "step_miss": 0.731811534594644,
+  "theta_mean": 0.0
+ },
+ "aci@2.0": {
+  "n": 500,
+  "bias": 2.0,
+  "layer": "aci",
+  "eta": 0.1,
+  "strict_1m": 0.66,
+  "strict_ci": [
+   0.6173990695060175,
+   0.700161141546286
+  ],
+  "violation": 0.048,
+  "violation_ci": [
+   0.03246520694135317,
+   0.07042719683589006
+  ],
+  "declared": 0.766,
+  "wrong_declare": 0.106,
+  "withdraw": 0.422,
+  "step_miss": 0.12045109173798288,
+  "theta_mean": 0.20501230500268983
+ }
+}

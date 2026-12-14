@@ -215,7 +215,9 @@ y = text(x, y, IW, [
     [N("• Learned teams found two reward loopholes (bonus without declaring; quitting at step 1). After closing both: "),
      B("MAPPO-Lagrangian "), R("72.6%"), N(" strict success at 5.7% failures (rule 68.8% / 4.2%); unconstrained MAPPO 88.4% but "),
      R("32%"), N(" failures; "), B("MAPPO + reserve"), N(" 85.6% at "), R("10%"),
-     N(" failures: the uncalibrated check does not hold for a bolder learned team. One seed each.")],
+     N(" failures: the uncalibrated check does not hold for a bolder learned team.")],
+    [N("• "), B("MAPPO + dosimeter-driven layer: "), R("83.1%"), N(" strict success at "), R("1.7%"),
+     N(" failures, better than the rule on both; 2.8–4.8% at 1.5–2× dose error (reserve: 34–52%). One seed.")],
 ], size=18, space=4)
 y += 0.1
 y = section(x, y, IW, "Conclusion and Next Steps")
@@ -223,6 +225,7 @@ y = text(x, y, IW, [
     "• Keep a reserved exit and plan with a high quantile, not the mean.",
     "• Check whether the safety layer is calibrated; ours was not.",
     "• Learning the margin from the robots' own dosimeters keeps the team safe when the model is wrong, at a moderate cost in success.",
+    "• Learning makes the search better; calibration makes it safe: MAPPO + dosimeter-driven layer beats the rule on success and safety.",
     [B("Next: "), N("fix the filter's overconfidence · full study (10 seeds, 3,000+ missions) · unequal budgets · real robots.")],
 ], size=18, space=4)
 text(x, BOT - 1.25, IW, [[("References: Gibbs & Candès, NeurIPS 2021 · Yu et al., NeurIPS 2022 · Gu et al., Artif. Intell. 2023 · "

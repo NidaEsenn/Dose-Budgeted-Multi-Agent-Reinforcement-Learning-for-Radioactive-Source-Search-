@@ -147,7 +147,11 @@ unconstrained MAPPO reaches 88.4\% strict success but loses a robot in
 32.2\% of missions, and MAPPO with the same reserve layer as the rule
 reaches 85.6\% strict success at 10.0\% violations, which shows that the
 uncalibrated layer does not transfer its safety to a more aggressive
-learned policy (one training seed each).
+learned policy. Replacing that layer at test time by the
+calibration-aware one gives the best team in this study: 83.1\% strict
+success (rule: 68.8\%) at 1.7\% violations (rule: 4.2\%), and 2.8--4.8\%
+violations when the true dose is 1.5--2× the modelled dose, where the
+uncalibrated layer fails in 34--52\% of missions (one training seed).
 \end{abstract}
 
 \hypertarget{introduction}{%
@@ -296,8 +300,13 @@ generative and learned AI systems:
   under dose-model error (Section 7.4).
 \item
   A strict, declaration-based success metric evaluated across distance
-  thresholds, the reward loophole it revealed, and retrained learned
+  thresholds, the reward loopholes it revealed, and retrained learned
   policies (Sections 7.5--7.6).
+\item
+  Evidence that the calibration-aware layer is what lets a learned team
+  be both better and safer than the rule: with it, MAPPO keeps 83\%
+  strict success at 1.7\% violations, also under dose-model error
+  (Section 7.7).
 \end{enumerate}
 
 \hypertarget{background-and-literature-review}{%
@@ -789,8 +798,11 @@ selected on validation missions.
 \item
   \textbf{Learned policies.} Three training seeds per method in the
   pilot (P1), each evaluated on the same 1,000 test missions with
-  deterministic actions (3,000 missions pooled). Training ran on the
-  Northeastern Explorer cluster (CPU, SLURM job arrays).
+  deterministic actions (3,000 missions pooled). After the reward
+  correction (P3, Section 7.6), one training seed per method was trained
+  locally and evaluated on the same 1,000 test missions; the three-seed
+  runs are queued on the cluster. Training ran on CPUs (Northeastern
+  Explorer cluster, SLURM job arrays, and a 4-core machine).
 \item
   \textbf{Statistics.} Rates are reported with Wilson 95\% intervals
   (\protect\hyperlink{ref-wilson1927probable}{Wilson, 1927}). With three
@@ -1243,6 +1255,92 @@ MAPPO with the ACI layer is the next experiment. These are single-seed
 results, and the full comparison needs the three-seed P3 runs on the
 cluster.
 
+\hypertarget{the-calibration-aware-layer-for-the-learned-team-rq2-rq3}{%
+\subsection{7.7 The calibration-aware layer for the learned team (RQ2,
+RQ3)}\label{the-calibration-aware-layer-for-the-learned-team-rq2-rq3}}
+
+Section 7.6 left one question open: does the calibration-aware layer of
+Section 7.4 also protect a learned team that uses its budget much more
+fully than the rule? We took the trained MAPPO + reserve policy
+unchanged and replaced its safety layer at test time by the ACI layer
+(same 97th percentile and 32 posterior samples, step size
+\(\eta = 0.1\), \(\theta\) reset every mission). Because the layer only
+masks unsafe moves, it can be swapped without retraining. We evaluated
+both layers on the same test missions, under the nominal dose model and
+when the true dose is 1.5× or 2× the modelled dose (unknown to the
+team).
+
+\textbf{Table 8.} MAPPO + reserve policy (P3, one training seed) with
+its training layer vs.~the calibration-aware layer at test time. 1,000
+test missions at \(b = 1\), 500 at \(b = 1.5\) and \(2\); 95\% Wilson
+intervals in brackets. ``Step-miss'' is the exceedance rate of the
+step-dose prediction (target 3\%).
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+True / modelled dose \(b\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Safety layer
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Strict success at 1 m
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Violations
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Step-miss
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1.0 & reserve (as trained) & 85.6\% {[}83.3, 87.6{]} & 10.0\% {[}8.3,
+12.0{]} & 20.0\% \\
+1.0 & \textbf{ACI} & \textbf{83.1\%} {[}80.7, 85.3{]} & \textbf{1.7\%}
+{[}1.1, 2.7{]} & 6.5\% \\
+1.5 & reserve (as trained) & 77.8\% {[}74.0, 81.2{]} & 33.6\% {[}29.6,
+37.9{]} & 57.3\% \\
+1.5 & \textbf{ACI} & \textbf{74.8\%} {[}70.8, 78.4{]} & \textbf{2.8\%}
+{[}1.7, 4.6{]} & 10.0\% \\
+2.0 & reserve (as trained) & 72.6\% {[}68.5, 76.3{]} & 52.0\% {[}47.6,
+56.3{]} & 73.2\% \\
+2.0 & \textbf{ACI} & \textbf{66.0\%} {[}61.7, 70.0{]} & \textbf{4.8\%}
+{[}3.2, 7.0{]} & 12.0\% \\
+1.0 & \emph{reference rule + reserve, for comparison} & \emph{68.8\%} &
+\emph{4.2\%} & \emph{18.7\%} \\
+\end{longtable}
+
+The calibration-aware layer changes the picture of Section 7.6. Under
+the nominal model it cuts the learned team's violations from 10.0\% to
+1.7\% while costing only 2.5 points of strict success, and the resulting
+team is better than the reference rule on both axes: 83.1\% vs.~68.8\%
+strict success and 1.7\% vs.~4.2\% violations. The step-dose prediction
+is now exceeded 6.5\% of the time instead of 20.0\%. Under dose-model
+error the uncalibrated layer collapses for the learned team even faster
+than for the rule (33.6\% and 52.0\% violations at 1.5× and 2×, against
+19\% and 35\% for the rule in Table 5), because the learned team
+operates closer to its budget. The ACI layer keeps violations at 2.8\%
+and 4.8\%, with point estimates inside the 5\% target in every condition
+we tested, at a cost of 3--7 points of success; at 2× the interval
+{[}3.2, 7.0{]} still reaches above 5\%, so more missions are needed to
+confirm the target there.
+
+The cost is visible in the right place: as the model error grows, the
+layer withdraws more robots (18.3\%, 31.2\% and 42.2\% of missions with
+at least one withdrawal), so fewer missions end in a declaration
+(93.4\%, 86.2\%, 76.6\%) and strict success falls. The wrong-declaration
+rate stays flat (10.3--11.4\%), so the layer makes the team more
+cautious without making its declarations worse. Two caveats apply. The
+policy was trained with the uncalibrated mask, so it was never trained
+to plan around the more conservative layer; training with the ACI layer
+in the loop (algorithm \texttt{mappo\_aci}) is running and may recover
+part of the lost success. And these are single-seed results; the
+three-seed runs are queued on the cluster (\texttt{slurm/jobs/P4.txt}).
+
 \hypertarget{discussion-and-limitations}{%
 \section{8 Discussion and
 Limitations}\label{discussion-and-limitations}}
@@ -1266,8 +1364,11 @@ rule: after the reward fix, MAPPO-Lagrangian beats the rule on strict
 success (72.6\% vs.~68.8\%) at a slightly higher violation rate (5.7\%
 vs.~4.2\%), but this is one training seed. At equal safety layer, MAPPO
 + reserve beats the rule on strict success by 17 points (85.6\%
-vs.~68.8\%) but violates twice as often (10.0\% vs.~4.2\%), so we cannot
-yet claim a learned team that is both better and equally safe (RQ3).
+vs.~68.8\%) but violates twice as often (10.0\% vs.~4.2\%). With the
+calibration-aware layer, the same policy is both better and safer than
+the rule (83.1\% vs.~68.8\% strict success, 1.7\% vs.~4.2\% violations;
+Section 7.7), but this rests on one training seed, and the layer was
+added at test time to a policy trained with the uncalibrated mask (RQ3).
 (ii) That violations are reliably below 5\% with high confidence:
 separating 4\% from 5\% needs about 3,000 missions per method, and the
 reference rule's interval {[}3.1, 5.6{]} still includes 5\%. (iii) A
@@ -1312,18 +1413,22 @@ After both were closed, MAPPO-Lagrangian beat the rule on strict success
 (72.6\% vs.~68.8\%) at a slightly higher violation rate, while
 unconstrained MAPPO found the source most often but lost a robot in a
 third of missions, and MAPPO with the reserve layer kept most of that
-success (85.6\%) at 10\% violations.
+success (85.6\%) at 10\% violations. Swapping in the calibration-aware
+layer at test time kept 83.1\% strict success and cut violations to
+1.7\%, and to 2.8--4.8\% under 1.5--2× dose-model error: in our setting,
+learning makes the search better, and calibration is what makes it safe.
 
 \textbf{Next steps.} (1) Train MAPPO with the calibration-aware (ACI)
-layer, complete the corrected-reward learning study with three seeds per
-method, and a full study with 10 seeds and 3,000+ test missions per
-method. (2) Correct the source of overconfidence in the estimator itself
-(likelihood tempering by the effective number of independent readings),
-and combine it with ACI. (3) Improve the declaration decision, which now
-limits success (e.g.~a confirmation measurement before declaring). (4)
-Unequal budgets: test whether learned teams allocate risk to robots with
-more remaining budget. (5) Add build-up and correlated dose-model error,
-and move from the grid world to a physics simulator and real robots.
+layer in the loop rather than only at test time (runs started), complete
+the corrected-reward learning study with three seeds per method, and a
+full study with 10 seeds and 3,000+ test missions per method. (2)
+Correct the source of overconfidence in the estimator itself (likelihood
+tempering by the effective number of independent readings), and combine
+it with ACI. (3) Improve the declaration decision, which now limits
+success (e.g.~a confirmation measurement before declaring). (4) Unequal
+budgets: test whether learned teams allocate risk to robots with more
+remaining budget. (5) Add build-up and correlated dose-model error, and
+move from the grid world to a physics simulator and real robots.
 
 \hypertarget{acknowledgments}{%
 \section{Acknowledgments}\label{acknowledgments}}

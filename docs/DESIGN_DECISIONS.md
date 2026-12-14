@@ -697,3 +697,36 @@ MAPPO + reserve: strict 85.6% [83.3, 87.6], declared 95.0%, wrong 9.4%, violatio
 The uncalibrated reserve layer keeps the rule at 4.2% but not the learned policy: the learned team uses the budget
 more fully, the slack disappears and the 18% exceedance rate (D29 calibration test) turns into violations.
 Next: MAPPO with the ACI layer as its safety layer.
+
+
+## D33 — Calibration-aware layer for the learned team
+
+**Problem.** D32: with the uncalibrated reserve mask, MAPPO + reserve reaches 85.6% strict success but 10.0%
+violations (rule: 4.2%). The learned team uses its budget more fully, so the 18–20% exceedance of the layer's
+97th-percentile prediction turns into violations.
+
+**Decision.** `ReserveShield` (the action mask used in training and evaluation) gets the same options as
+`ReserveWithdraw`: fixed inflation and dosimeter-driven ACI (`shield_inflate`, `shield_aci_eta`). Because a mask
+does not know which action was sampled, the realised step dose is scored against the predicted step quantile at
+the robot's new cell; θ is reset when a mission starts (`core.t == 0`). New algorithm config `mappo_aci`
+(η = 0.1). Tests: `tests/test_calibrated_reserve.py`.
+
+**Result 1: ACI at test time** (`scripts/learned_aci_eval.py` → `docs/results/learned_aci_eval.json`; P3
+MAPPO + reserve policy, seed 0, layer swapped without retraining):
+
+| b | layer | strict 1 m | violations | step-miss |
+|---|---|---|---|---|
+| 1.0 | reserve | 85.6% | 10.0% [8.3, 12.0] | 20.0% |
+| 1.0 | ACI | 83.1% | 1.7% [1.1, 2.7] | 6.5% |
+| 1.5 | reserve | 77.8% | 33.6% | 57.3% |
+| 1.5 | ACI | 74.8% | 2.8% [1.7, 4.6] | 10.0% |
+| 2.0 | reserve | 72.6% | 52.0% | 73.2% |
+| 2.0 | ACI | 66.0% | 4.8% [3.2, 7.0] | 12.0% |
+
+The `reserve @ 1.0` row reproduces the training run's own evaluation exactly (85.6% / 10.0%).
+With ACI the learned team beats the reference rule on both axes (83.1% vs. 68.8% strict success, 1.7% vs. 4.2%
+violations). Under dose-model error the uncalibrated mask fails faster for the learned team than for the rule
+(34% / 52% vs. 19% / 35%).
+
+**Pending.** MAPPO trained with the ACI mask in the loop: fine-tune from P3 MAPPO + reserve (0.5M steps,
+`runs/P3ft/mappo_aci`) and from scratch (2M, `runs/P3/mappo_aci`); three seeds on the cluster (`slurm/jobs/P4.txt`).
