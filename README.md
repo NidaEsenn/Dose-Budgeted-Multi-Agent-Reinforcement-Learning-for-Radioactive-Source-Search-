@@ -24,7 +24,7 @@ python -m venv .venv
 source .venv/bin/activate                    # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"                      # with Python 3.13 you can use: pip install -r requirements.txt && pip install -e .
 
-python -m pytest -q                          # should print "55 passed"
+python -m pytest -q                          # should print "80 passed, 1 skipped"
 ```
 
 Watch a mission (saves a GIF animation and a PNG of the last frame):
@@ -90,6 +90,9 @@ python -m radsearch.train algo=mappo
 python -m radsearch.train algo=mappo_lag_b
 python -m radsearch.train algo=mappo_lag_a_shield
 python -m radsearch.train algo=mappo_penalty algo.penalty_beta=0.3
+# learned team with the exit-reserve layer / the calibration-aware (ACI) layer
+python -m radsearch.train experiment=P3 env=declared_v2 algo=mappo_reserve
+python -m radsearch.train experiment=P3 env=declared_v2 algo=mappo_aci
 # unequal budgets 1:2:4 (RQ3)
 python -m radsearch.train algo=mappo_lag_a env=unequal
 ```
@@ -119,6 +122,27 @@ sbatch --array=1-$(wc -l < slurm/jobs/E1.txt)%50 slurm/train_array.sbatch slurm/
 sbatch --array=1-120 slurm/eval_array.sbatch E1    # test set, source grid, E5 generalisation
 ```
 
+## Reproduce the paper
+
+The term paper (`docs/paper/paper.pdf`, source `docs/paper/paper.md`, rebuilt with
+`cd docs/paper && bash build.sh`) and the poster (`docs/poster/poster_NU.pdf`) use the
+results below. Every number in them comes from one of these JSON files.
+
+| Paper section | Command | Result file |
+|---|---|---|
+| 7.1 pilot, rules (1,000 test missions) | `python -m radsearch.evaluate --policy baseline:greedy+withdraw,wd_quantile=0.97 --episodes 1000` | `docs/results/p1_rule_greedy_reserve_1000.json` |
+| 7.2 calibration test | `python scripts/calibration_test.py --episodes 300 --out docs/results/calibration_dose.json` | `docs/results/calibration_dose.json` |
+| 7.3 headroom (oracle layer) | `python scripts/headroom.py sweep`, then `final` | `docs/results/headroom_final.json` |
+| 7.4 calibration-aware layer (ACI) and dose-model error | `python scripts/calibrated_reserve.py sweep / final / robust` | `docs/results/calibrated_{sweep,final,robust}.json` |
+| 7.5 strict success at several radii | `python scripts/success_radius.py` | `docs/results/success_radius.json` |
+| 7.6 learned teams, corrected reward (P3) | `python -m radsearch.train experiment=P3 env=declared_v2 algo=<mappo, mappo_lag_b, mappo_reserve, mappo_aci> seed=0`, then `python scripts/p3_strict.py` | `docs/results/p3_learned_strict.json` |
+| 7.6 learned team with the ACI layer at test time | `python scripts/learned_aci_eval.py` | `docs/results/learned_aci_eval.json` |
+
+Cluster job lists: `slurm/jobs/P3.txt` (3 methods x 3 seeds) and `slurm/jobs/P4.txt`
+(MAPPO + ACI, 3 seeds): `sbatch --array=1-9 slurm/train_array.sbatch slurm/jobs/P3.txt`.
+Each decision behind these experiments, with its measurements, is in
+[`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md) (D28 to D33).
+
 ## Standalone checks
 
 | script | what it checks |
@@ -138,8 +162,8 @@ radsearch/
   estimator.py            batched particle filter (tempered / regularised / SIR)
   env.py                  batched simulator core (budgets, retirement, rewards, costs)
   pz_env.py               PettingZoo ParallelEnv wrapper
-  shield.py               posterior-based dose shield
-  baselines/              random, approach, perimeter, greedy, shielded greedy
+  shield.py               posterior-based dose shield, exit-reserve layer, ACI (calibration-aware)
+  baselines/              random, approach, perimeter, greedy, shielded greedy, + withdraw
   algos/mappo.py          MAPPO, MAPPO-Lagrangian (per-robot λ), fixed penalty
   eval/                   metrics (Section 8.1), Wilson / rliable intervals, runner
   render.py               dose-rate heat map + trajectory animation

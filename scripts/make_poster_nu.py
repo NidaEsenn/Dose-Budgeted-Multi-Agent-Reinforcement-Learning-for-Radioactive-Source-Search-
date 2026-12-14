@@ -192,7 +192,7 @@ y = cfigure(f"{FIG}/alg_reserve.png", y, 0.88,
 x, y = X[2] + PAD, TOP + 0.2
 y = section(x, y, IW, "Findings and Products")
 y = sub(x, y, IW, "1. The check works (same 1,000 test missions)")
-y = figure(f"{FIG}/p1_results.png", x, y, IW, "Success and safety failures, 95% intervals; dots = training seeds; dashed line = 5% target.")
+y = figure(f"{FIG}/p1_results_v2.png", x, y, IW, "Pilot runs (P1). Success and safety failures, 95% intervals; dots = training seeds; dashed line = 5% target.")
 y = text(x, y, IW, [
     [N("• Greedy team without the check loses a robot in "), R("30.4%"), N(" of missions; with it "), R("4.2%"), N(" (CI 3.1–5.6) at 84.6% success.")],
     [N("• MAPPO-Lagrangian also meets the target (4.3%) with 5 points less success.")],
