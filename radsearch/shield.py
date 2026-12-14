@@ -212,15 +212,52 @@ class ReserveShield:
     """
 
     def __init__(self, margin: float = 1.0, quantile: float = 0.97, mode: str = "quantile",
-                 n_samples: int = 32, seed: int = 0):
+                 n_samples: int = 32, seed: int = 0, inflate: float = 1.0, aci_eta: float = 0.0,
+                 aci_theta0: float = 0.0):
         self._pred = ReserveWithdraw(None, margin, mode, quantile, n_samples, seed)
         self.margin = margin
+        # calibration-aware variant (D29/D33): ACI driven by the robots' dosimeters, as in
+        # ReserveWithdraw, but the realised step is read from the robot's new cell, because a
+        # mask does not know which action the policy sampled.
+        self.inflate, self.eta = float(inflate), float(aci_eta)
+        self.alpha, self.theta0 = 1.0 - float(quantile), float(aci_theta0)
+        self.theta = None
+        self._prev = None
+        self.stats = dict(n_obs=0, n_miss=0, theta_sum=0.0, theta_n=0)
+
+    def _aci_update(self, core):
+        if self.theta is None or self.theta.shape[0] != core.B:
+            self.theta = np.full(core.B, self.theta0)
+            self._prev = None
+        fresh = core.t == 0                                                 # new mission: reset theta
+        self.theta[fresh] = self.theta0
+        if self._prev is None:
+            return
+        dose0, qfield, act0 = self._prev
+        bi = np.arange(core.B)[:, None]
+        q = qfield[bi, core.cells[..., 0], core.cells[..., 1]]             # (B,N)
+        d = core.dose - dose0
+        ok = act0 & core.active & ~fresh[:, None] & np.isfinite(q) & (q > 0) & (d > 0)
+        if not ok.any():
+            return
+        r = np.where(ok, np.log(np.maximum(d, 1e-30)) - np.log(np.where(ok, q, 1.0)), 0.0)
+        miss = ok & (r > self.theta[:, None])
+        self.stats["n_obs"] += int(ok.sum()); self.stats["n_miss"] += int(miss.sum())
+        if self.eta > 0:
+            self.theta = self.theta + self.eta * (miss.sum(1) - self.alpha * ok.sum(1))
 
     def mask(self, core, pred=None) -> np.ndarray:
         m = core.action_mask().copy()
         if core.n_actions <= N_ACTIONS:
             return m
+        quant = self._pred.mode == "quantile"
+        if quant:
+            self._aci_update(core)
         tot = self._pred.predicted(core)                                   # (B,N,5)
+        if quant:
+            tot = tot * (self.inflate * np.exp(self.theta))[:, None, None]
+            self.stats["theta_sum"] += float(self.theta.sum()); self.stats["theta_n"] += core.B
+            self._prev = (core.dose.copy(), self._pred._step_q.copy(), core.active.copy())
         safe = core.dose[..., None] + np.nan_to_num(tot, nan=np.inf) <= self.margin * core.budget[..., None]
         m[..., :N_ACTIONS] &= safe
         m[~core.active] = False

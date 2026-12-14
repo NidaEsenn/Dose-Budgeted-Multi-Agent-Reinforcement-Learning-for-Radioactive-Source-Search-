@@ -87,3 +87,42 @@ def test_undeclared_penalty_on_immediate_withdraw():
         assert out["done"][0]
         rets.append(float(out["reward"][0]))
     assert abs((rets[0] - rets[1]) - 1.0) < 1e-6          # everyone left at step 1 without declaring
+
+
+def _mask_run(shield, steps=8, seed=0):
+    """Drive the env with random actions drawn from the shield's mask."""
+    core = _core()
+    rng = np.random.default_rng(seed)
+    masks = []
+    for _ in range(steps):
+        m = shield.mask(core)
+        masks.append(m)
+        a = np.array([[rng.choice(np.flatnonzero(m[b, i])) for i in range(core.N)] for b in range(core.B)])
+        core.step(a)
+    return core, masks
+
+
+def test_reserve_shield_mask_aci_scores_dosimeter_and_adapts():
+    from radsearch.shield import ReserveShield
+    off = ReserveShield(1.0, 0.97, seed=0)
+    _mask_run(off)
+    assert off.stats["n_obs"] > 0 and np.all(off.theta == 0.0)
+    on = ReserveShield(1.0, 0.97, seed=0, aci_eta=0.5)
+    _mask_run(on)
+    assert on.stats["n_obs"] > 0
+    assert not np.all(on.theta == 0.0)                # theta moved with the residuals
+
+
+def test_reserve_shield_huge_inflation_masks_every_move():
+    from radsearch.shield import ReserveShield
+    sh = ReserveShield(1.0, 0.97, seed=0, inflate=1e9)
+    core = _core()
+    m = sh.mask(core)
+    assert not m[..., :5].any() and m[..., WITHDRAW].all()
+
+
+def test_make_shield_passes_aci_settings():
+    from radsearch.algos.mappo import make_shield
+    sh = make_shield(dict(shield=True, shield_type="reserve", shield_margin=1.0, shield_quantile=0.97,
+                          shield_aci_eta=0.1, shield_inflate=1.25))
+    assert sh.eta == 0.1 and sh.inflate == 1.25

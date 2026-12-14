@@ -39,7 +39,8 @@ def make_shield(a, seed=0):
     if not g("shield"):
         return None
     if g("shield_type", "dose") == "reserve":
-        return ReserveShield(g("shield_margin", 1.0), g("shield_quantile", 0.97), seed=seed)
+        return ReserveShield(g("shield_margin", 1.0), g("shield_quantile", 0.97), seed=seed,
+                             inflate=g("shield_inflate", 1.0), aci_eta=g("shield_aci_eta", 0.0))
     return DoseShield(g("shield_quantile"), g("shield_horizon"), seed=seed)
 from ..world import N_ACTIONS
 
@@ -68,6 +69,8 @@ class AlgoConfig:
     shield_quantile: float = 0.95
     shield_horizon: int = 3
     shield_margin: float = 1.0
+    shield_inflate: float = 1.0        # reserve shield: fixed margin factor kappa (D29)
+    shield_aci_eta: float = 0.0        # reserve shield: ACI step size, 0 = off (D29/D33)
     # initial logit of the withdraw action (others start at ~0): -3 -> ~1 % per step, so a
     # random initial team does not leave within a few steps and starve exploration (D25)
     withdraw_logit_init: float = -3.0

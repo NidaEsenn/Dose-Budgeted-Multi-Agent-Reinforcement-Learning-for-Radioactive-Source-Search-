@@ -1,0 +1,3 @@
+experiment=P3 env=declared_v2 algo=mappo_aci seed=0
+experiment=P3 env=declared_v2 algo=mappo_aci seed=1
+experiment=P3 env=declared_v2 algo=mappo_aci seed=2
