@@ -2,7 +2,7 @@
 
 *Safe Cooperative Radiation Source Search: Every Robot Keeps Enough Dose to Come Home*
 
-About 650 words, about 5 minutes at a calm pace. Each part says where to point on the poster; **bold** marks what to stress.
+About 550 words, about 4–5 minutes at a calm pace. Each part says where to point on the poster; **bold** marks what to stress.
 
 ---
 
