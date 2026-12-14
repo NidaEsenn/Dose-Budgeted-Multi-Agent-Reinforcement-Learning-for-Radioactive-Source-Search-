@@ -179,7 +179,7 @@ y += 0.15
 y += 0.3
 y = sub(x, y, IW, "② Decide: MAPPO, train together, act alone")
 y += 0.1
-y = cfigure(f"{FIG}/alg_policy.png", y, 0.98, col=x)
+y = cfigure(f"{FIG}/alg_policy_poster.png", y, 1.0, col=x)
 y += 0.05
 y = text(x, y, IW, [
     [B("PPO "), N("favours actions that beat the critic's estimate (clip 0.2). "),

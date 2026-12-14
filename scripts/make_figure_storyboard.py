@@ -164,9 +164,9 @@ print("frames", [f[0] for f in frames], "withdraw robot", rw + 1, "at step", kw)
 
 # ------------------------------------------------------------------ column version (poster "Process and Methods")
 FS = 10
-fig = plt.figure(figsize=(7.9, 4.55), dpi=220)
-gs = fig.add_gridspec(3, 5, width_ratios=[1, .12, 1, .12, 1], height_ratios=[1, .27, .2],
-                      wspace=0.04, hspace=0.16, left=0.01, right=0.99, top=0.93, bottom=0.01)
+fig = plt.figure(figsize=(7.9, 5.1), dpi=220)
+gs = fig.add_gridspec(3, 5, width_ratios=[1, .12, 1, .12, 1], height_ratios=[1, .42, .2],
+                      wspace=0.04, hspace=0.22, left=0.01, right=0.99, top=0.93, bottom=0.01)
 caps = ["Robots enter at the door;\nguesses (dots) everywhere.",
         "Counts re-weight guesses;\nthey gather on the source.",
         f"Team declares. Robot {rw + 1} left when\nworst case + way out hit 0.1 Gy."]
@@ -207,15 +207,22 @@ for j, (k, title, _) in enumerate(frames):
     b = fig.add_subplot(gs[1, 2 * j])
     d = r["dose"]
     cols = [GREEN if v < 0.5 * B else ORANGE if v < 0.85 * B else RED for v in d]
-    b.barh(np.arange(core.N)[::-1], d, color=cols, ec=INK, lw=.6, height=0.7)
-    b.axvline(B, color=RED, ls="--", lw=1.2)
-    b.set_xlim(0, B * 1.08); b.set_ylim(-0.6, core.N - 0.4)
-    b.set_yticks(np.arange(core.N)[::-1], [f"R{i + 1}" for i in range(core.N)], fontsize=7)
-    b.set_xticks([0, .05, .1], ["0", ".05", "0.1 Gy"], fontsize=7)
-    b.tick_params(length=2, pad=1)
+    yy = np.arange(core.N)[::-1]
+    b.barh(yy, np.maximum(d, B * 0.004), color=cols, ec=INK, lw=.6, height=0.62)
+    b.axvline(B, color=RED, ls="--", lw=1.3)
+    for i in range(core.N):
+        b.text(d[i] + B * 0.02, yy[i], f"{d[i]:.3f}" if d[i] > 0 else "0", va="center", ha="left", fontsize=7.5, color=INK)
+    b.set_xlim(0, B * 1.12); b.set_ylim(-0.6, core.N - 0.4)
+    b.set_yticks(yy, [f"R{i + 1}" for i in range(core.N)], fontsize=8.5, fontweight="bold")
+    for tl, i in zip(b.get_yticklabels(), range(core.N)):
+        tl.set_color(INK)
+    b.set_xticks([0, .05, .1], ["0", "0.05", "0.1"], fontsize=8)
+    b.tick_params(length=2, pad=1.5)
+    b.grid(axis="x", color="#D5D8DE", lw=.5, zorder=0); b.set_axisbelow(True)
     for s_ in ("top", "right"):
         b.spines[s_].set_visible(False)
-    b.text(B * 0.98, core.N - 0.5, "budget", color=RED, fontsize=7, ha="right", va="top", fontweight="bold")
+    b.set_title("Dose received (Gy)", loc="left", fontsize=8.5, color=INK, pad=2, fontweight="bold")
+    b.text(B, core.N - 0.35, "budget", color=RED, fontsize=8, ha="center", va="bottom", fontweight="bold", clip_on=False)
     tx = fig.add_subplot(gs[2, 2 * j]); tx.axis("off")
     tx.text(0.0, 0.92, caps[j], transform=tx.transAxes, ha="left", va="top", fontsize=FS, color=INK, linespacing=1.25)
     if j < 2:
