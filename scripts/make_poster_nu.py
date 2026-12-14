@@ -172,18 +172,19 @@ y = section(x, y, IW, "Process and Methods")
 y = sub(x, y, IW, "One real test mission, step by step")
 y = cfigure(f"{FIG}/storyboard_col.png", y, 1.0, col=x)
 y += 0.3
-y = sub(x, y, IW, "① Estimate: shared particle filter")
-y = text(x, y, IW, [[B("2,000 guesses θ = (x, y, strength). "), N("Each reading re-weights them, "),
-                     B("w ∝ w · p(counts | θ)"), N(", then resample (frames 1→2). Declare when the spread < 0.3 m.")]], size=18)
+y = sub(x, y, IW, "① Estimate: one shared particle filter")
+y = cfigure(f"{FIG}/alg_filter_poster.png", y, 1.0, col=x)
+y = text(x, y, IW, [[N("All robots share one estimate. Each guess θ is weighted by how well it explains the counts, "),
+                     B("w ∝ w · p(counts | θ)"), N(" (frames 1 → 2 above).")]],
+         size=18)
 y += 0.15
-y += 0.3
 y = sub(x, y, IW, "② Decide: MAPPO, train together, act alone")
 y += 0.1
-y = cfigure(f"{FIG}/alg_policy_poster.png", y, 1.0, col=x)
+y = cfigure(f"{FIG}/alg_policy_poster.png", y, 0.84, col=x)
 y += 0.05
 y = text(x, y, IW, [
-    [B("PPO "), N("favours actions that beat the critic's estimate (clip 0.2). "),
-     B("MAPPO-Lagrangian "), N("adds a learned price λ on overdose. Baseline: greedy information-gain rule.")],
+    [B("PPO "), N("favours actions that beat the critic's estimate; "), B("MAPPO-Lagrangian "),
+     N("adds a learned price λ on overdose. Baseline: greedy information-gain rule.")],
 ], size=18)
 
 # ---- column 3: findings ----
