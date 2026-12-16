@@ -199,85 +199,37 @@ i.e.~calibrated.
 important?}\label{why-is-this-problem-important}}
 
 Radiation search robots are already used in nuclear emergencies, and
-losing them is costly. After the Fukushima Daiichi accident, mobile
-robots were the first systems to enter the reactor buildings, and the
-field reports describe radiation, communication loss and mechanical
-problems as practical limits on how long a robot could operate inside
-(\protect\hyperlink{ref-nagatani2013fukushima}{Nagatani et al., 2013}).
-A robot that breaks down inside can also block access routes for the
+losing them is costly. After the Fukushima Daiichi accident, radiation,
+communication loss and mechanical problems limited how long robots could
+operate inside the reactor buildings
+(\protect\hyperlink{ref-nagatani2013fukushima}{Nagatani et al., 2013}),
+and a robot that breaks down inside can block access routes for the
 robots that come after it
 (\protect\hyperlink{ref-groves2021exploration}{Groves et al., 2021}). A
-method that knows \emph{how much risk it can afford}, and that leaves
-while it still can, is therefore a direct operational need.
+method that knows \emph{how much risk it can afford}, and leaves while
+it still can, is a direct operational need.
 
-The problem also exposes a limitation of current learning-based search
-methods. Deep RL for radiation source search
-(\protect\hyperlink{ref-huo2025psopf}{Huo et al., 2025};
-\protect\hyperlink{ref-proctor2021ppo}{Proctor et al., 2021};
-\protect\hyperlink{ref-totten2023radteam}{Totten, 2023}) optimizes
-search time and accuracy, but the robot's own exposure is ignored or
-treated as a soft cost. Safe RL methods, in turn, usually assume that
-the cost of an action is observed or can be predicted with a known model
+The problem also exposes a gap in learning-based search. Deep RL for
+radiation source search (\protect\hyperlink{ref-huo2025psopf}{Huo et
+al., 2025}; \protect\hyperlink{ref-proctor2021ppo}{Proctor et al.,
+2021}; \protect\hyperlink{ref-totten2023radteam}{Totten, 2023})
+optimizes search time and accuracy but ignores the robot's own exposure
+or treats it as a soft cost. Safe RL methods usually assume that the
+cost of an action is observed or predicted with a known model
 (\protect\hyperlink{ref-achiam2017cpo}{Achiam et al., 2017};
 \protect\hyperlink{ref-gu2023safemarl}{Gu et al., 2023}). Here neither
 holds: the cost is \emph{predicted from the same uncertain belief the
-team is trying to improve}. If that belief is overconfident, a safety
-rule built on it is overconfident too.
-
-\hypertarget{broader-context}{%
-\subsection{1.3 Broader context}\label{broader-context}}
-
-The project sits at the intersection of safe reinforcement learning,
-multi-robot active sensing and uncertainty quantification. Its themes
-are the same ones that drive current work on the safety and alignment of
-generative and learned AI systems:
-
-\begin{itemize}
-\tightlist
-\item
-  \textbf{Calibrated uncertainty.} A safety decision is only as good as
-  the uncertainty estimate it is based on. Conformal prediction
-  (\protect\hyperlink{ref-angelopoulos2023conformal}{Angelopoulos \&
-  Bates, 2023}) and its adaptive, online variant
-  (\protect\hyperlink{ref-gibbs2021aci}{Gibbs \& Candès, 2021}) give
-  distribution-free coverage guarantees for black-box predictors; we use
-  the online variant to repair an overconfident Bayesian estimate while
-  the mission runs.
-\item
-  \textbf{Reward misspecification.} Learned agents optimize the reward
-  that was written, not the one that was meant
-  (\protect\hyperlink{ref-amodei2016concrete}{Amodei et al., 2016};
-  \protect\hyperlink{ref-skalse2022rewardhacking}{Skalse et al., 2022}).
-  We found and document such a case: our agents learned to collect the
-  success bonus without ever declaring the source.
-\item
-  \textbf{Safety layers around learned policies.} Shielding
-  (\protect\hyperlink{ref-alshiekh2018shielding}{Alshiekh et al., 2018};
-  \protect\hyperlink{ref-elsayedaly2021shield}{Elsayed-Aly et al.,
-  2021}) constrains a learned policy at run time instead of trusting it.
-  Our reserve layer is a shield whose model is uncertain and learned
-  online.
-\end{itemize}
-
-\hypertarget{potential-impact}{%
-\subsection{1.4 Potential impact}\label{potential-impact}}
-
-\begin{itemize}
-\tightlist
-\item
-  \textbf{Scientific.} A concrete, reproducible testbed where safety
-  cost and information are coupled through one belief, and an empirical
-  answer to whether a probabilistic safety layer built on a particle
-  filter is calibrated (it is not, by a factor of about six at the 97th
-  percentile).
-\item
-  \textbf{Practical / engineering.} A drop-in safety layer that works
-  with any search policy, rule-based or learned, and that remains within
-  its violation target when the dose model is wrong by a factor of two.
-\item
-  \textbf{Societal.} Fewer robots lost in nuclear emergencies, and with
-  that fewer situations in which people must enter instead.
-\end{itemize}
+team is trying to improve}, so an overconfident belief makes the safety
+rule overconfident too. The project therefore touches three broader
+themes of safe learning: calibrated uncertainty
+(\protect\hyperlink{ref-angelopoulos2023conformal}{Angelopoulos \&
+Bates, 2023}; \protect\hyperlink{ref-gibbs2021aci}{Gibbs \& Candès,
+2021}), reward misspecification
+(\protect\hyperlink{ref-amodei2016concrete}{Amodei et al., 2016};
+\protect\hyperlink{ref-skalse2022rewardhacking}{Skalse et al., 2022})
+and safety layers (shields) around learned policies
+(\protect\hyperlink{ref-alshiekh2018shielding}{Alshiekh et al., 2018};
+\protect\hyperlink{ref-elsayedaly2021shield}{Elsayed-Aly et al., 2021}).
 
 \hypertarget{contributions}{%
 \subsection{1.5 Contributions}\label{contributions}}
@@ -316,184 +268,102 @@ generative and learned AI systems:
 \section{2 Background and Literature
 Review}\label{background-and-literature-review}}
 
-We screened 428 papers in six clusters (single-robot radiation search,
-multi-robot radiation search, nuclear robotics and robot exposure, safe
-and constrained RL, resource-constrained exploration, analogous
-hazardous-source search). Below we discuss the works that shaped our
-design, what we liked about each, and what is missing.
+We screened 428 papers in six clusters (single-robot and multi-robot
+radiation search, nuclear robotics and robot exposure, safe and
+constrained RL, resource-constrained exploration, analogous
+hazardous-source search). We summarize the works that shaped our design
+and what each one leaves open.
 
-\hypertarget{radiation-source-search-with-a-single-robot}{%
-\subsection{2.1 Radiation source search with a single
-robot}\label{radiation-source-search-with-a-single-robot}}
-
-\textbf{Information-driven search.} Ristić et al.
+\textbf{Radiation source search.} Ristić et al.
 (\protect\hyperlink{ref-ristic2010information}{2010}) estimate the
 position and strength of point gamma sources with a particle filter and
-choose each next measurement location to maximize the expected
-information gain (Rényi divergence) of the posterior. \emph{Strengths:}
-a principled Bayesian estimator and an action criterion that is still
-the standard baseline. \emph{Limitations:} the sources are weak, so the
-observer's own exposure plays no role, and there is one observer.
-Infotaxis (\protect\hyperlink{ref-vergassola2007infotaxis}{Vergassola et
-al., 2007}) makes the same idea, moving to reduce the expected entropy
-of the source belief, work when there is no usable gradient. Our greedy
-rule (Section 5.2) is in this line, with a dose term added.
+choose measurement locations by expected information gain; infotaxis
+(\protect\hyperlink{ref-vergassola2007infotaxis}{Vergassola et al.,
+2007}) applies the same idea without a usable gradient, and Lázna \&
+Žalud (\protect\hyperlink{ref-lazna2024particle}{2024}) localize
+multiple sources with a particle filter among obstacles. These
+estimators are the basis of ours (Section 5.1), but the sources are weak
+and the observer's exposure plays no role. In deep RL, Proctor et al.
+(\protect\hyperlink{ref-proctor2021ppo}{2021}) (RAD-A2C) train a PPO
+agent with an embedded particle filter, and Totten
+(\protect\hyperlink{ref-totten2023radteam}{2023}) (RAD-TEAM) extend it
+to teams of up to four agents, where teams that broadcast their findings
+reach a 60\% median localization success in obstructed environments. Huo
+et al. (\protect\hyperlink{ref-huo2025psopf}{2025}) combine a
+particle-swarm particle filter with multi-agent TD3, and Huo et al.
+(\protect\hyperlink{ref-huo2026heterogeneity}{2026}) give heterogeneous
+robots fixed roles limited by their radiation resistance. None of these
+enforces a hard per-robot dose budget online together with a reserved
+exit route.
 
-\textbf{Particle filters with obstacles.} Lázna \& Žalud
-(\protect\hyperlink{ref-lazna2024particle}{2024}) localize multiple
-sources actively with a particle filter in environments with obstacles
-and unknown intensities. \emph{Strength:} closest to our estimator,
-including the joint estimate of activity, which matters because
-predicted dose scales with activity. \emph{Limitation:} one robot, no
-dose budget, no exit.
-
-\textbf{Deep RL for search.} Proctor et al.
-(\protect\hyperlink{ref-proctor2021ppo}{2021}) (RAD-A2C) train an
-actor-critic agent with PPO, with a particle filter embedded in its
-network, to search for a source in environments with obstructions.
-\emph{Strengths:} strong evaluation over randomized environments and a
-clear comparison with information-driven baselines. \emph{Limitations:}
-a single agent, and the search objective has no term for the robot's
-exposure or its return path.
-
-\hypertarget{multi-robot-radiation-search}{%
-\subsection{2.2 Multi-robot radiation
-search}\label{multi-robot-radiation-search}}
-
-Totten (\protect\hyperlink{ref-totten2023radteam}{2023}) (RAD-TEAM)
-extends RAD-A2C to teams of up to four agents and compares centralized
-training with decentralized execution (CTDE) against broadcasting
-findings between agents. In obstructed environments, four-agent teams
-that broadcast their findings localize the source with a 60\% median
-success rate, while CTDE teams did not reach statistically reliable
-localization. \emph{Strength:} the first careful study of MARL for
-radiation localization, including credit assignment and
-non-stationarity. \emph{Limitation:} the agents' own exposure is not
-budgeted or constrained, and there is no exit requirement. Huo et al.
-(\protect\hyperlink{ref-huo2025psopf}{2025}) combine a
-particle-swarm-optimized particle filter with multi-agent TD3, and Huo
-et al. (\protect\hyperlink{ref-huo2026heterogeneity}{2026}) assign fixed
-roles to heterogeneous robots, where a robot's residence time is limited
-by its radiation resistance. \emph{Limitation:} roles are fixed by
-design rather than allocated by remaining budget, and dose is not
-predicted from the uncertain estimate. To our knowledge no radiation
-search work enforces a hard per-robot dose budget online together with a
-reserved exit route.
-
-\hypertarget{dose-aware-navigation-in-nuclear-environments}{%
-\subsection{2.3 Dose-aware navigation in nuclear
-environments}\label{dose-aware-navigation-in-nuclear-environments}}
-
-West et al. (\protect\hyperlink{ref-west2022costmaps}{2022}) add a
-radiation layer to navigation costmaps so that a mobile robot avoids
-high dose rates in real time, motivated by the limited lifetime of
-electronics; Groves et al.
-(\protect\hyperlink{ref-groves2021exploration}{2021}) explore unknown
-nuclear environments with radiation-informed navigation and note that a
-robot that fails inside can block routes. \emph{Strengths:} practical
-integration with standard robot navigation and a clear argument for why
-robot dose matters. \emph{Limitations:} dose is a soft cost to be
-minimized, the radiation map is measured rather than predicted from a
-source estimate, and there is no hard budget or exit reserve.
-
-\hypertarget{information-gathering-under-hazards-to-the-robots}{%
-\subsection{2.4 Information gathering under hazards to the
-robots}\label{information-gathering-under-hazards-to-the-robots}}
-
-The closest \emph{idea} to ours comes from multi-robot information
-gathering with unknown hazards. Schwager et al.
-(\protect\hyperlink{ref-schwager2016hazards}{2016}) control a team that
-maps both the environment and an unknown hazard field, where robots may
-be destroyed with a probability that depends on the hazard; the hazard
-estimate is learned from which robots survive. McGuire et al.
+\textbf{Robot dose and hazards.} West et al.
+(\protect\hyperlink{ref-west2022costmaps}{2022}) add a radiation layer
+to navigation costmaps, and Groves et al.
+(\protect\hyperlink{ref-groves2021exploration}{2021}) explore nuclear
+environments with radiation-informed navigation; in both, dose is a soft
+cost and the radiation map is measured, not predicted from a source
+estimate. In multi-robot information gathering with hazards, Schwager et
+al. (\protect\hyperlink{ref-schwager2016hazards}{2016}) learn an unknown
+hazard field from which robots survive, McGuire et al.
 (\protect\hyperlink{ref-mcguire2024attrition}{2024}) value the loss of a
-robot within a finite fleet and change the search to prioritize robot
-longevity, and Srivastava et al.
+robot in a finite fleet, and Srivastava et al.
 (\protect\hyperlink{ref-srivastava2026worth}{2026}) ask when information
-is worth the risk of losing a robot. \emph{Strength:} hazard is unknown
-and learned during the mission, as in our problem. \emph{Limitations:}
-robot loss is a per-step probability, not a cumulative, non-renewable
-budget, and there is no notion of keeping enough budget to get out.
+is worth that risk. The hazard is learned during the mission, as in our
+problem, but robot loss is a per-step probability rather than a
+cumulative, non-renewable budget with an exit.
 
-\hypertarget{budgets-that-must-cover-the-return-trip}{%
-\subsection{2.5 Budgets that must cover the return
-trip}\label{budgets-that-must-cover-the-return-trip}}
-
-Energy-aware exploration has exactly the ``budget must cover the way
-back'' structure. Eclares
+\textbf{Budgets that must cover the return trip.} Energy-aware
+exploration has this structure: Eclares
 (\protect\hyperlink{ref-naveed2024eclares}{Naveed et al., 2024}) plans
-ergodic search for a robot that must return to its charging station
-before its energy runs out; Tiwari et al.
-(\protect\hyperlink{ref-tiwari2018range}{2018}) estimate a robot's
-operational range on a single battery discharge to avoid being stranded;
-Shamshirgaran \& Carpin
-(\protect\hyperlink{ref-shamshirgaran2022budget}{2022}) reconstruct a
-spatial field under a travel budget with a required final location;
-Mascarich et al. (\protect\hyperlink{ref-mascarich2018gpsdenied}{2018})
-localize radiation sources with an aerial robot under a limited flight
-time. \emph{Strength:} explicit return reserves. \emph{Limitation:} the
-cost of moving (energy) is roughly known and does not depend on the
-unknown field being searched for.
+ergodic search that must return to a charging station, Tiwari et al.
+(\protect\hyperlink{ref-tiwari2018range}{2018}) estimate a robot's range
+on one battery discharge, Shamshirgaran \& Carpin
+(\protect\hyperlink{ref-shamshirgaran2022budget}{2022}) sample a field
+under a travel budget with a required final location, and Mascarich et
+al. (\protect\hyperlink{ref-mascarich2018gpsdenied}{2018}) localize
+radiation sources with a flight-time limit. The cost of moving, however,
+is roughly known and does not depend on the field being searched for.
 
-\hypertarget{safe-and-constrained-multi-agent-rl}{%
-\subsection{2.6 Safe and constrained multi-agent
-RL}\label{safe-and-constrained-multi-agent-rl}}
-
-Constrained MDPs (\protect\hyperlink{ref-altman1999cmdp}{Altman, 1999})
-add expected-cost constraints to RL; CPO
-(\protect\hyperlink{ref-achiam2017cpo}{Achiam et al., 2017}) and
-Lagrangian methods (\protect\hyperlink{ref-stooke2020pid}{Stooke et al.,
-2020}) solve them in deep RL. MAPPO
-(\protect\hyperlink{ref-yu2022mappo}{Yu et al., 2022}) showed that PPO
+\textbf{Safe and constrained MARL.} Constrained MDPs
+(\protect\hyperlink{ref-altman1999cmdp}{Altman, 1999}) are solved in
+deep RL by CPO (\protect\hyperlink{ref-achiam2017cpo}{Achiam et al.,
+2017}) and Lagrangian methods
+(\protect\hyperlink{ref-stooke2020pid}{Stooke et al., 2020}). MAPPO
+(\protect\hyperlink{ref-yu2022mappo}{Yu et al., 2022}), PPO
 (\protect\hyperlink{ref-schulman2017ppo}{Schulman et al., 2017}) with a
-centralized critic is a strong cooperative MARL baseline, and Gu et al.
-(\protect\hyperlink{ref-gu2023safemarl}{2023}) extended it to
-MAPPO-Lagrangian for multi-robot control with per-agent constraints.
-\emph{Limitation for us:} these methods constrain the \emph{expected}
-cumulative cost, which does not imply a bound on the \emph{probability}
-of a violation, and the cost is observed after the fact. Saute RL
+centralized critic, is a strong cooperative baseline, and
+MAPPO-Lagrangian (\protect\hyperlink{ref-gu2023safemarl}{Gu et al.,
+2023}) adds per-agent constraints. These constrain the \emph{expected}
+cost, not the \emph{probability} of a violation, and the cost is
+observed after the fact. Saute RL
 (\protect\hyperlink{ref-sootla2022saute}{Sootla et al., 2022}) puts the
-remaining budget into the state to obtain almost-sure constraints.
-Shielding (\protect\hyperlink{ref-alshiekh2018shielding}{Alshiekh et
-al., 2018}; \protect\hyperlink{ref-elsayedaly2021shield}{Elsayed-Aly et
-al., 2021}) blocks unsafe actions with a model at run time, but assumes
-the model is known. SEA-MAPPO
+remaining budget into the state, and shielding
+(\protect\hyperlink{ref-alshiekh2018shielding}{Alshiekh et al., 2018};
+\protect\hyperlink{ref-elsayedaly2021shield}{Elsayed-Aly et al., 2021})
+blocks unsafe actions with a known model. The closest method, SEA-MAPPO
 (\protect\hyperlink{ref-abdelmeguid2026seamappo}{Abdelmeguid \& Hasan,
-2026}) is the closest method: it adds predictive action masking for
-battery depletion to MAPPO, reduces cumulative depletion events during
-training by 93\% compared with MAPPO, and transfers to physical robots
-with no depletion events. \emph{Limitation:} the energy cost of a move
-does not depend on an uncertain estimate of the target being searched
-for. In our problem the cost model \emph{is} the source estimate.
+2026}), adds predictive masking against battery depletion to MAPPO and
+cuts depletion events by 93\%, but its energy cost does not depend on an
+uncertain estimate of the target.
 
-\hypertarget{calibrated-uncertainty-for-safe-decisions}{%
-\subsection{2.7 Calibrated uncertainty for safe
-decisions}\label{calibrated-uncertainty-for-safe-decisions}}
-
-Conformal prediction gives prediction sets with distribution-free
-coverage guarantees for any predictor
+\textbf{Calibrated uncertainty.} Conformal prediction gives
+distribution-free coverage for any predictor
 (\protect\hyperlink{ref-angelopoulos2023conformal}{Angelopoulos \&
-Bates, 2023}). Adaptive conformal inference (ACI)
+Bates, 2023}); adaptive conformal inference (ACI)
 (\protect\hyperlink{ref-gibbs2021aci}{Gibbs \& Candès, 2021}) adjusts
-the miscoverage level online from observed errors and guarantees that
-the long-run miscoverage rate converges to the target even under
-arbitrary distribution shift. Lindemann et al.
+the miscoverage level online and keeps the long-run miscoverage at the
+target under distribution shift, and Lindemann et al.
 (\protect\hyperlink{ref-lindemann2023conformal}{2023}) use conformal
-prediction regions for the motion of other agents to plan safely.
-\emph{What is missing:} using the robot's own measured outcome (the dose
-it actually received) as the online conformal signal for a dose-budget
-safety layer, which is what we propose.
+regions for safe planning among other agents. Using the robot's own
+measured dose as the online conformal signal for a dose-budget safety
+layer is, to our knowledge, new.
 
-\hypertarget{summary-of-the-gap}{%
-\subsection{2.8 Summary of the gap}\label{summary-of-the-gap}}
-
-Radiation search work treats robot dose as irrelevant or as a soft cost;
-hazard-aware information gathering treats loss as a per-step probability
-without an exit; energy-aware exploration has an exit reserve but a
-known cost; safe MARL has per-agent constraints but known or observed
-costs. Our setting needs all four at once, and its distinguishing
-feature is that \textbf{the cost of every action is predicted from the
-same uncertain estimate that the team is trying to improve.}
+\textbf{The gap.} Radiation search treats robot dose as irrelevant or
+soft; hazard-aware information gathering has no exit; energy-aware
+exploration has an exit but a known cost; safe MARL has constraints but
+known or observed costs. Our setting needs all four, and \textbf{the
+cost of every action is predicted from the same uncertain estimate the
+team is trying to improve.}
 
 \hypertarget{research-questions}{%
 \section{3 Research Questions}\label{research-questions}}
@@ -518,16 +388,10 @@ specified reward, does MARL (MAPPO, MAPPO-Lagrangian) localize the
 source more often than the greedy rule? \emph{Measured by:} strict
 success (declared and within \(r\) m) at equal violation rate.
 
-\emph{Why these questions are worth answering.} RQ1 decides whether a
-robot team can be sent in with a quantified risk at all. RQ2 decides
-whether that risk figure can be trusted; a safety layer that claims 3\%
-and delivers 18\% is a liability that only shows up when the margins
-disappear. RQ3 tells practitioners whether training a learned team is
-worth it in this setting, or whether a simple rule plus a calibrated
-safety layer is enough. \emph{Who benefits:} nuclear emergency
-responders and robotics teams; more broadly, anyone who wraps a learned
-or heuristic policy with a model-based safety check whose model is
-uncertain.
+RQ1 decides whether a team can be sent in with a quantified risk at all,
+RQ2 whether that risk figure can be trusted, and RQ3 whether training a
+learned team is worth it compared with a simple rule plus a calibrated
+safety layer.
 
 \hypertarget{problem-formulation}{%
 \section{4 Problem Formulation}\label{problem-formulation}}
@@ -622,7 +486,7 @@ Figure 1 shows the loop that every robot team runs every 10 s:
 
 \begin{figure}
 \centering
-\includegraphics[width=1\textwidth,height=\textheight]{../figures/alg_overview.png}
+\includegraphics[width=0.76\textwidth,height=\textheight]{../figures/alg_overview.png}
 \caption{\textbf{Figure 1.} One decision step. (1) The shared particle
 filter updates the source belief from all robots' counts. (2) A policy
 (greedy rule or MAPPO) proposes one action per robot. (3) The
@@ -704,7 +568,7 @@ bound splitting the 5\% mission limit across robots). A Lagrange
 multiplier per robot is updated by projected gradient ascent,
 \(\lambda \leftarrow \max\big(0, \lambda + \eta_\lambda(\hat J_c - d)\big)\),
 and the actor uses the combined advantage
-\((A_r - \lambda A_c)/(1+\lambda)\). As noted in Section 2.6, this
+\((A_r - \lambda A_c)/(1+\lambda)\). As noted in Section 2, this
 constrains \emph{expected} cost, not the probability of a violation.
 
 \textbf{MAPPO + reserve} trains MAPPO with the exit-reserve layer
@@ -738,7 +602,7 @@ illustrates one robot over two decisions.
 
 \begin{figure}
 \centering
-\includegraphics[width=1\textwidth,height=\textheight]{../figures/alg_reserve.png}
+\includegraphics[width=0.7\textwidth,height=\textheight]{../figures/alg_reserve.png}
 \caption{\textbf{Figure 2.} The reserve check for one robot in a test
 mission. Left: map with the robot, its proposed move, its exit route and
 32 posterior samples of the source. Right: distribution of the predicted
@@ -871,7 +735,7 @@ MAPPO + reserve layer & see Tables 7--8 (retrained) & & \\
 
 \begin{figure}
 \centering
-\includegraphics[width=0.9\textwidth,height=\textheight]{../figures/p1_results_v2.png}
+\includegraphics[width=0.62\textwidth,height=\textheight]{../figures/p1_results_v2.png}
 \caption{\textbf{Figure 3.} Pilot results on the same 1,000 test
 missions: success and violation rates with 95\% intervals; dots are
 individual training seeds; the dashed line is the 5\% target.}
@@ -930,7 +794,7 @@ Later steps & 11,776 & \textbf{21.0\%} & 28.3\% & 52.8\% \\
 
 \begin{figure}
 \centering
-\includegraphics[width=0.9\textwidth,height=\textheight]{../figures/calibration_dose.png}
+\includegraphics[width=0.66\textwidth,height=\textheight]{../figures/calibration_dose.png}
 \caption{\textbf{Figure 4.} Dose calibration of the reference layer.
 Left: observed vs.~nominal exceedance rate. Right: rank histogram of the
 true dose among the 32 predictions; the U shape is the signature of an
@@ -1056,7 +920,7 @@ Oracle
 
 \begin{figure}
 \centering
-\includegraphics[width=1\textwidth,height=\textheight]{../figures/calibrated_robust.png}
+\includegraphics[width=0.68\textwidth,height=\textheight]{../figures/calibrated_robust.png}
 \caption{\textbf{Figure 5.} Violations and success under dose-model
 error. The uncalibrated layer and fixed inflation exceed the 5\% target
 as soon as the dose model is wrong; the dosimeter-driven ACI layer stays
@@ -1080,7 +944,7 @@ success)}\label{success-at-other-distance-thresholds-strict-success}}
 Our advisor asked us not to assume that the source is found and to test
 thresholds other than 1 m. Re-scoring the same test missions under the
 strict definition (declared \emph{and} within \(r\)) changes the picture
-substantially (Figure 6).
+substantially (Table 6).
 
 \textbf{Table 6.} Strict success by threshold \(r\), 1,000 test missions
 (learned methods: 3,000 pooled).
@@ -1125,15 +989,6 @@ MAPPO-Lagrangian (P1) & 19.7\% & 31.5\% & \textbf{38.9\%} {[}37.1,
 40.6{]} & 42.2\% & 43.8\% & 45.5\% \\
 \end{longtable}
 
-\begin{figure}
-\centering
-\includegraphics[width=1\textwidth,height=\textheight]{../figures/success_radius.png}
-\caption{\textbf{Figure 6.} Success as a function of the distance
-threshold \(r\). Left: strict success (declared and within \(r\)).
-Right: loose success (final estimate within \(r\), no declaration
-required).}
-\end{figure}
-
 Three points. (i) Loose success overstated the true localization rate at
 1 m by 9--18 points for the rule-based teams and by 26--41 points for
 the learned teams. For the rules, 12--22\% of missions end without a
@@ -1151,41 +1006,27 @@ about the wrong place. (iii) The ranking oracle \textgreater{} reference
 
 The strict metric exposed a problem in the learned policies:
 MAPPO-Lagrangian declared in only 45.5\% of missions, and its low
-wrong-declaration rate in Table 1 (6.7\%) came from declaring rarely,
-not from declaring well: among its declarations, the share that were
-wrong was similar to the rule's. The cause is in the reward. The success
-bonus was paid when the final estimate was within 1 m at the end of the
-mission, \emph{whether or not the team declared}, while a wrong
-declaration cost \(-1\). The agents learned a policy that this reward
-rewards: improve the estimate, then withdraw every robot and end the
-mission without declaring, collecting the bonus without risking the
-penalty. This is a textbook case of reward misspecification
-(\protect\hyperlink{ref-amodei2016concrete}{Amodei et al., 2016};
-\protect\hyperlink{ref-skalse2022rewardhacking}{Skalse et al., 2022}):
-the agents optimized what we wrote, not what we meant.
+wrong-declaration rate (6.7\%) came from declaring rarely, not well. The
+success bonus was paid when the final estimate was within 1 m,
+\emph{whether or not the team declared}, while a wrong declaration cost
+\(-1\), so the agents learned to improve the estimate, withdraw every
+robot and end without declaring. This is a textbook case of reward
+misspecification (\protect\hyperlink{ref-amodei2016concrete}{Amodei et
+al., 2016}; \protect\hyperlink{ref-skalse2022rewardhacking}{Skalse et
+al., 2022}).
 
-We fixed the reward so that the success bonus is paid only on a correct
-declaration (P2). The agents then found a second loophole within about
-100k environment steps: every robot withdrew at the first step, the
-mission ended with length 1 and success 0, yet the return was about
-+1.5. The cause is the potential-based shaping term
-(\protect\hyperlink{ref-ng1999shaping}{Ng et al., 1999}). With
-\(\Phi(s) = -\text{err}(s)/5\) and \(\Phi = 0\) at termination, ending
-the mission at once pays \(-\Phi(s_0) = \text{err}_0/5\), the full
-shaping reward of a perfect estimate, while continuing to search risked
-the \(-1\) wrong-declaration penalty. Shaping of this form preserves the
-optimal policy under the assumptions of Ng et al.
-(\protect\hyperlink{ref-ng1999shaping}{1999}), but here the agents can
-end the episode themselves, and setting \(\Phi = 0\) at every terminal
-state gives a mission that ends \emph{without} solving the task the same
-potential as a perfect estimate. We therefore added a penalty of \(-1\)
-for a mission that ends without a declaration, the same as a wrong
-declaration (P3). This matches the real task, in which leaving without
-naming the source is a failure, and it does not encourage guessing,
-because the declaration itself is triggered by the filter's confidence
-(\(\sigma < 0.3\) m), not chosen by the policy. With this reward no
-collapse occurred, and we retrained all three learned methods (same
-hyperparameters).
+Paying the bonus only on a correct declaration (P2) exposed a second
+loophole: within about 100k steps every robot withdrew at the first
+step, with return +1.5 and success 0. The potential-based shaping term
+(\protect\hyperlink{ref-ng1999shaping}{Ng et al., 1999}), with
+\(\Phi(s) = -\text{err}(s)/5\) and \(\Phi = 0\) at termination, pays
+\(\text{err}_0/5\) for ending at once, the same as a perfect estimate,
+because the agents can end the episode themselves. We added a penalty of
+\(-1\) for ending without a declaration (P3), which matches the real
+task and does not encourage guessing, since declaration is triggered by
+the filter's confidence (\(\sigma < 0.3\) m). With this reward no
+collapse occurred, and we retrained all three learned methods with the
+same hyperparameters.
 
 \textbf{Table 7.} Retrained learned policies (P3: success requires a
 declaration; ending without a declaration costs \(-1\)), same 1,000 test
@@ -1224,39 +1065,21 @@ MAPPO + reserve (P3) & \textbf{85.6\%} {[}83.3, 87.6{]} & 95.0\% & 9.4\%
 \end{longtable}
 
 The corrected reward changes the learned teams completely.
-MAPPO-Lagrangian now declares in 91.9\% of missions instead of 45.5\%,
-and its strict success rises from 38.9\% to 72.6\%. This is the first
-learned team that beats the reference rule on the strict metric (72.6\%
-{[}69.8, 75.3{]} vs.~68.8\%), with a moderately higher violation rate
-(5.7\% {[}4.4, 7.3{]} vs.~4.2\%) whose interval still contains the 5\%
-target. It declares more often than the rule, and more of its
-declarations are wrong (19.3\% of missions vs.~12.3\%), so part of the
-gain comes from accepting more declaration risk.
-
-Unconstrained MAPPO shows the other end of the trade-off. It reaches
-88.4\% strict success, about 20 points above the rule and the highest of
-any method in this study, with few wrong declarations (7.9\%), but it
-loses a robot in 32.2\% of missions, the same level as the greedy rule
-without any safety layer (30.4\%). Searching aggressively near the
-source is what makes the estimate good, and it is also what overdoses
-the robots. Together, the two learned policies suggest that learning can
-improve the search itself, but only the constrained variant does so near
-the safety target. MAPPO + reserve combines the learned search with the
-same reserve layer as the rule. It keeps most of the success of
-unconstrained MAPPO (85.6\% strict success, 9.4\% wrong declarations)
-and cuts its violations by more than two thirds, from 32.2\% to 10.0\%
-{[}8.3, 12.0{]}; the layer withdraws a robot in 19.7\% of missions. But
-10.0\% is twice the 5\% target, while the same layer keeps the rule at
-4.2\%. This is the failure mode predicted by the calibration test
-(Section 7.2): the layer's 97th-percentile prediction is exceeded about
-18\% of the time, and the rule stays safe only because it rarely drives
-close to the edge of its budget. The learned policy learns to use the
-budget much more fully, so the slack disappears and the miscalibration
-becomes violations. This is a direct argument for the calibration-aware
-layer (Section 7.4) as the safety layer for learned teams; combining
-MAPPO with the ACI layer is the next experiment. These are single-seed
-results, and the full comparison needs the three-seed P3 runs on the
-cluster.
+MAPPO-Lagrangian now declares in 91.9\% of missions and its strict
+success rises from 38.9\% to 72.6\%, the first learned team above the
+reference rule (68.8\%), at 5.7\% {[}4.4, 7.3{]} violations; part of the
+gain comes from accepting more wrong declarations (19.3\% vs.~12.3\%).
+Unconstrained MAPPO reaches the highest strict success in the study
+(88.4\%) but loses a robot in 32.2\% of missions, as many as the greedy
+rule without any layer: searching aggressively near the source is what
+makes the estimate good, and what overdoses the robots. MAPPO + reserve
+keeps most of that success (85.6\%) and cuts violations to 10.0\%
+{[}8.3, 12.0{]}, but that is twice the target, while the same layer
+keeps the rule at 4.2\%. This is the failure predicted by the
+calibration test (Section 7.2): the rule stays safe only because it
+rarely drives close to the edge of its budget, while the learned policy
+uses the budget much more fully, so the slack disappears and the
+miscalibration becomes violations.
 
 \hypertarget{the-calibration-aware-layer-for-the-learned-team-rq2-rq3}{%
 \subsection{7.7 The calibration-aware layer for the learned team (RQ2,
@@ -1332,57 +1155,36 @@ Step-miss
 \emph{4.2\%} & \emph{18.7\%} \\
 \end{longtable}
 
-The calibration-aware layer changes the picture of Section 7.6. Under
-the nominal model it cuts the learned team's violations from 10.0\% to
-1.7\% while costing only 2.5 points of strict success, and the resulting
-team is better than the reference rule on both axes: 83.1\% vs.~68.8\%
-strict success and 1.7\% vs.~4.2\% violations. The step-dose prediction
-is now exceeded 6.5\% of the time instead of 20.0\%. Under dose-model
-error the uncalibrated layer collapses for the learned team even faster
-than for the rule (33.6\% and 52.0\% violations at 1.5× and 2×, against
-19\% and 35\% for the rule in Table 5), because the learned team
-operates closer to its budget. The ACI layer keeps violations at 2.8\%
-and 4.8\%, with point estimates inside the 5\% target in every condition
-we tested, at a cost of 3--7 points of success; at 2× the interval
-{[}3.2, 7.0{]} still reaches above 5\%, so more missions are needed to
-confirm the target there.
+Swapped in at test time, the calibration-aware layer cuts the learned
+team's violations from 10.0\% to 1.7\% at a cost of 2.5 points of strict
+success, so the team is better than the reference rule on both axes
+(83.1\% vs.~68.8\% strict success, 1.7\% vs.~4.2\% violations), and the
+step-dose prediction is exceeded 6.5\% of the time instead of 20.0\%.
+Under dose-model error the uncalibrated layer collapses for the learned
+team even faster than for the rule (33.6\% and 52.0\% violations at 1.5×
+and 2×, against 19\% and 35\% in Table 5), because the learned team
+operates closer to its budget; the ACI layer keeps violations at 2.8\%
+and 4.8\% (interval {[}3.2, 7.0{]} at 2×) at a cost of 3--7 points of
+success. The cost comes from more withdrawals (18.3\%, 31.2\%, 42.2\% of
+missions) and hence fewer declarations, while the wrong-declaration rate
+stays flat (10.3--11.4\%).
 
-The cost is visible in the right place: as the model error grows, the
-layer withdraws more robots (18.3\%, 31.2\% and 42.2\% of missions with
-at least one withdrawal), so fewer missions end in a declaration
-(93.4\%, 86.2\%, 76.6\%) and strict success falls. The wrong-declaration
-rate stays flat (10.3--11.4\%), so the layer makes the team more
-cautious without making its declarations worse. The policy in these rows
-was trained with the uncalibrated mask, so it never learned to plan
-around the more conservative layer. Fine-tuning it for 0.5M further
-steps with the ACI layer in the loop (algorithm \texttt{mappo\_aci},
-warm-started from the P3 MAPPO + reserve checkpoint) recovers the lost
-success and more: 86.4\% {[}84.1, 88.4{]} strict success at 1.3\%
-{[}0.8, 2.2{]} violations, with 97.0\% of missions declared, 10.6\%
-wrong declarations and a withdrawal in only 6.8\% of missions (18.3\%
-with the layer swapped in at test time). The team has learned to stay
-out of states where the calibrated layer would force a withdrawal. The
-gain carries over to dose-model error: at 1.5× and 2× the fine-tuned
-team reaches 80.6\% and 74.8\% strict success (6--9 points more than
-with the layer swapped in at test time) at 2.6\% and 4.0\% violations,
-so even with the true dose twice the model it finds the source more
-often than the reference rule does with a correct model (68.8\%). This
-is the best result in this study: 17.6 points more strict success than
-the reference rule with a third of its violation rate. To check that
-this is not an artefact of the warm start, we also trained MAPPO with
-the ACI layer from scratch for the full 2M steps. It reaches 82.4\%
-{[}79.9, 84.6{]} strict success at 2.0\% {[}1.3, 3.1{]} violations
-(94.1\% declared, 11.7\% wrong declarations, a withdrawal in 9.4\% of
-missions), and 75.0\% / 67.4\% strict success at 3.2\% / 4.2\%
-violations under 1.5× / 2× dose-model error. So the main conclusion
-holds without the warm start: trained with the calibration-aware layer,
-the learned team beats the reference rule on both success (+13.6 points)
-and safety (2.0\% vs.~4.2\%). Its numbers are close to the test-time
-swap and about 4 points of success below the fine-tuned team; with one
-seed per variant we cannot say whether this gap reflects the extra 0.5M
-steps of the warm-started run or seed-to-seed variation. These are
-single-seed results; three-seed runs on the cluster
-(\texttt{slurm/jobs/P4.txt}) are queued.
+That policy was trained with the uncalibrated mask. Fine-tuning it for
+0.5M further steps with the ACI layer in the loop (\texttt{mappo\_aci})
+recovers the lost success and more: 86.4\% {[}84.1, 88.4{]} strict
+success at 1.3\% {[}0.8, 2.2{]} violations, with a withdrawal in only
+6.8\% of missions, because the team learns to stay out of states where
+the layer would force one. At 1.5× and 2× dose-model error it reaches
+80.6\% and 74.8\% strict success at 2.6\% and 4.0\% violations, so even
+with the true dose twice the model it finds the source more often than
+the rule does with a correct model. To check that this is not an
+artefact of the warm start, we also trained MAPPO with the ACI layer
+from scratch (2M steps): 82.4\% {[}79.9, 84.6{]} strict success at 2.0\%
+{[}1.3, 3.1{]} violations, and 75.0\% / 67.4\% at 3.2\% / 4.2\% under
+1.5× / 2× error. The conclusion therefore holds without the warm start;
+with one seed per variant we cannot tell whether the 4-point gap to the
+fine-tuned team comes from its extra 0.5M steps or from seed variation.
+Three-seed runs (\texttt{slurm/jobs/P4.txt}) are queued.
 
 \hypertarget{discussion-and-limitations}{%
 \section{8 Discussion and
@@ -1390,40 +1192,30 @@ Limitations}\label{discussion-and-limitations}}
 
 \textbf{What we can claim.} A quantile-based exit-reserve layer turns an
 unsafe search team (30\% violations) into one that meets a 5\%
-mission-level target, for both a rule and a Lagrangian learner (RQ1).
-Its probability statement is not honest: the true dose exceeds the
-97th-percentile prediction six times more often than claimed, and the
-gap grows with evidence. Learning the safety margin online from the
-robots' own dosimeters halves the miscalibration and, unlike a fixed
-margin, holds the violation rate near 2\% when the dose model is wrong
-by a factor of two (RQ2). The headroom test shows that, in this setting,
-a perfect dose prediction would remove violations without changing
-success, so the value of calibration is safety at constant success. For
-the rule, the success ceiling (\textasciitilde85\% loose, 76\% strict
-even with the oracle layer) is set by the estimator's overconfidence
-about the source position; the learned team gets past it (86.4\%
-strict), so part of that ceiling was the rule's search, not the
-estimator alone. Learning improves the search, but on its own it is not
-safe: with the uncalibrated layer the learned team violates in 10\% of
-missions. With the calibration-aware layer in the loop, MAPPO finds the
-source more often than the rule and loses robots less often (86.4\%
-vs.~68.8\% strict success, 1.3\% vs.~4.2\% violations; 82.4\% and 2.0\%
-when trained from scratch), and its violation point estimates stay below
-5\% when the dose model is wrong by 1.5--2× (RQ3, Section 7.7).
+mission-level target, for a rule and a Lagrangian learner (RQ1). Its
+probability statement is not honest: the true dose exceeds the
+97th-percentile prediction six times more often than claimed. Learning
+the margin online from the robots' dosimeters halves the miscalibration
+and, unlike a fixed margin, holds violations near 2\% when the dose
+model is wrong by a factor of two (RQ2); a perfect dose prediction would
+remove violations without changing success, so calibration buys safety
+at constant success. Learning improves the search (the learned team
+passes the rule's strict-success ceiling of 76\% even with the oracle
+layer), but on its own it is not safe. With the calibration-aware layer
+in the loop, MAPPO finds the source more often than the rule and loses
+robots less often (86.4\% vs.~68.8\% strict success, 1.3\% vs.~4.2\%
+violations; 82.4\% and 2.0\% from scratch), with violation point
+estimates below 5\% under 1.5--2× dose-model error (RQ3).
 
 \textbf{What we cannot claim yet.} (i) That the learned results hold
 across training seeds: every learned result after the reward fix (Tables
-7--8) comes from one training seed, and the best team was warm-started
-from the MAPPO + reserve policy; a from-scratch run with the
-calibration-aware layer confirms the conclusion (82.4\% strict success,
-2.0\% violations) but is also a single seed, and the three-seed runs are
-still queued. (ii) That violations are reliably below 5\% with high
-confidence: separating 4\% from 5\% needs about 3,000 missions per
-method, and the reference rule's interval {[}3.1, 5.6{]} still includes
-5\%. (iii) A formal guarantee for ACI in our setting: its guarantee is
-on long-run exceedance frequency of a single sequence, while a mission
-is short (θ is reset each mission) and the score is only observed for
-robots that moved.
+7--8) comes from one training seed per variant. (ii) That violations are
+reliably below 5\% with high confidence: separating 4\% from 5\% needs
+about 3,000 missions per method, and the reference rule's interval
+{[}3.1, 5.6{]} still includes 5\%. (iii) A formal guarantee for ACI in
+our setting: its guarantee is on long-run exceedance frequency of a
+single sequence, while a mission is short (θ is reset each mission) and
+the score is only observed for robots that moved.
 
 \textbf{Limitations of the setting.} The world is a 2-D grid with
 straight-line attenuation and no build-up from scattered photons, so the
